@@ -40,13 +40,6 @@
     .login-sub { font-size: 9px; letter-spacing: 3px; color: var(--gris); text-transform: uppercase; margin-bottom: 36px; }
     .login-divider { width: 40px; height: 1px; background: var(--borde); margin: 0 auto 32px; }
     .login-box label { display: block; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--dorado); margin-bottom: 8px; text-align: left; }
-    .login-box input[type="password"] {
-      width: 100%; padding: 13px 16px; background: rgba(255,255,255,0.05);
-      border: 1px solid var(--borde); color: var(--blanco);
-      font-family: 'Montserrat', sans-serif; font-size: 14px;
-      letter-spacing: 4px; margin-bottom: 20px;
-    }
-    .login-box input[type="password"]:focus { outline: none; border-color: var(--dorado); }
     .btn-login {
       width: 100%; padding: 14px; background: var(--dorado);
       color: var(--negro); border: none; cursor: pointer;
@@ -264,10 +257,8 @@
     <div class="login-logo">SÄTTRA</div>
     <p class="login-sub">Panel de Administración</p>
     <div class="login-divider"></div>
-    <label for="passInput">Contraseña de acceso</label>
-    <input type="password" id="passInput" placeholder="••••••••" autocomplete="current-password" />
-    <button class="btn-login" onclick="checkLogin()">Ingresar</button>
-    <p class="login-error" id="loginError">Contraseña incorrecta. Intenta nuevamente.</p>
+    <button class="btn-login" onclick="checkLogin()">Continuar con Google</button>
+    <p class="login-error" id="loginError" role="status"></p>
     <p style="font-size:10px;color:rgba(255,255,255,0.15);margin-top:24px;letter-spacing:1px;">
       <a href="index.html" style="color:inherit;text-decoration:none;">← Volver al sitio</a>
     </p>
@@ -399,17 +390,14 @@
       <!-- TAB: CONFIGURACIÓN -->
       <div class="tab-content" id="tab-config">
         <div class="section-heading"><span>Configuración del Sistema</span></div>
-
         <div class="config-card">
-          <h3>🔑 Cambiar Contraseña</h3>
-          <label>Contraseña actual</label>
-          <input type="password" id="passActual" placeholder="••••••••" />
-          <label>Nueva contraseña</label>
-          <input type="password" id="passNueva" placeholder="••••••••" />
-          <label>Confirmar nueva contraseña</label>
-          <input type="password" id="passConfirm" placeholder="••••••••" />
-          <button class="btn-save-config" onclick="cambiarPassword()">Guardar contraseña</button>
+          <h3>Importar citas y bloqueos anteriores</h3>
+          <label for="legacy-file">Archivo JSON de respaldo</label>
+          <input type="file" id="legacy-file" accept=".json,application/json">
+          <button class="btn-save-config" id="import-legacy" type="button" onclick="importarReservas()">Importar a Firebase</button>
+          <pre id="legacy-result" role="status" style="white-space:pre-wrap"></pre>
         </div>
+
 
         <div class="config-card">
           <h3>📅 Días Laborales</h3>
@@ -495,12 +483,12 @@
 // ══════════════════════════════════════════
 //  CONFIGURACIÓN
 // ══════════════════════════════════════════
-const API_URL      = 'https://script.google.com/macros/s/AKfycby1oymWGkzFVT7ar5NBE8m6koMzFWpV9Pz3o_qGFnXNpMLpLFoUA2dMA7sbqrDDoUvK/exec';
-const PASS_KEY     = 'sattra_admin_pass';
-const DIAS_KEY     = 'sattra_dias_bloqueados';
-const HORAS_KEY    = 'sattra_horas_bloqueadas';
-const CONF_KEY     = 'sattra_config';
-const DEFAULT_PASS = 'Sattra2025';
+const backend = import('./js/firebase-reservations.js');
+const authSdk = import('https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js');
+const adminEmail = 'nene688090@gmail.com';
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+const encodeId = id => encodeURIComponent(id).replaceAll("'", "%27");
 
 const SERVICIOS = [
   'Depilación Permanente','Hidrafacial Facial','Hidrafacial Corporal',
@@ -516,83 +504,75 @@ for (let h = 8; h <= 20; h++) {
 }
 
 // ══════════════════════════════════════════
-//  STORAGE LOCAL (bloqueos, config, pass)
+//  CITAS Y ACCESO CON FIREBASE
 // ══════════════════════════════════════════
-const getPass       = ()  => localStorage.getItem(PASS_KEY)  || DEFAULT_PASS;
-const getDiasBloq   = ()  => JSON.parse(localStorage.getItem(DIAS_KEY)   || '[]');
-const saveDiasBloq  = (d) => localStorage.setItem(DIAS_KEY,   JSON.stringify(d));
-const getHorasBloq  = ()  => JSON.parse(localStorage.getItem(HORAS_KEY)  || '[]');
-const saveHorasBloq = (h) => localStorage.setItem(HORAS_KEY,  JSON.stringify(h));
-const getConf       = ()  => JSON.parse(localStorage.getItem(CONF_KEY)   || '{}');
-const saveConf      = (c) => localStorage.setItem(CONF_KEY,   JSON.stringify(c));
+const getCitasAPI = async () => (await backend).listAppointments();
 
-// ══════════════════════════════════════════
-//  API GOOGLE SHEETS
-// ══════════════════════════════════════════
-async function getCitasAPI() {
+async function importarReservas() {
+  const file = document.getElementById('legacy-file').files[0];
+  const status = document.getElementById('legacy-result');
+  const button = document.getElementById('import-legacy');
+  if (!file) { status.textContent = 'Selecciona el respaldo JSON.'; return; }
+  button.disabled = true;
+  status.textContent = 'Importando…';
   try {
-    const res  = await fetch(API_URL);
-    const data = await res.json();
-    return data.ok ? data.citas : [];
-  } catch (e) {
-    console.error('Error cargando citas:', e);
-    return [];
+    const result = await (await backend).importLegacyBookings(JSON.parse(await file.text()));
+    status.textContent = [
+      'Citas importadas: ' + result.citas,
+      'Bloqueos importados: ' + result.bloqueos,
+      ...result.errores
+    ].join('\n');
+    await Promise.all([renderCitas(), renderBloqueos()]);
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
   }
 }
 
-async function actualizarCitaAPI(cita) {
+async function actualizarCitaAPI({ id, ...cita }) {
   try {
-    const res  = await fetch(API_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'actualizarCita', ...cita })
-    });
-    return await res.json();
-  } catch (e) {
-    return { ok: false, error: e.toString() };
-  }
+    await (await backend).updateAppointment(id, cita);
+    return { ok: true };
+  } catch (error) { return { ok: false, mensaje: error.message }; }
 }
 
 async function borrarCitaAPI(id) {
   try {
-    const res  = await fetch(API_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'borrarCita', id })
-    });
-    return await res.json();
-  } catch (e) {
-    return { ok: false, error: e.toString() };
-  }
+    await (await backend).removeAppointment(id);
+    return { ok: true };
+  } catch (error) { return { ok: false, mensaje: error.message }; }
 }
 
-// ══════════════════════════════════════════
-//  LOGIN
-// ══════════════════════════════════════════
-document.getElementById('passInput').addEventListener('keydown', e => {
-  if (e.key === 'Enter') checkLogin();
-});
-
-function checkLogin() {
-  const val = document.getElementById('passInput').value;
-  if (val === getPass()) {
-    document.getElementById('loginScreen').style.display = 'none';
-    document.getElementById('adminPanel').style.display  = 'block';
-    initPanel();
-  } else {
-    document.getElementById('loginError').style.display = 'block';
-    document.getElementById('passInput').value = '';
-  }
+function showLoginError(message) {
+  const el = document.getElementById('loginError');
+  el.textContent = message;
+  el.style.display = message ? 'block' : 'none';
 }
 
-function logout() {
-  document.getElementById('adminPanel').style.display  = 'none';
-  document.getElementById('loginScreen').style.display = 'flex';
-  document.getElementById('passInput').value = '';
-  document.getElementById('loginError').style.display = 'none';
+async function checkLogin() {
+  try {
+    const [{ auth }, { GoogleAuthProvider, signInWithPopup }] = await Promise.all([backend, authSdk]);
+    await signInWithPopup(auth, new GoogleAuthProvider());
+  } catch { showLoginError('No se pudo iniciar sesión con Google.'); }
 }
 
-// ══════════════════════════════════════════
-//  INIT
-// ══════════════════════════════════════════
+async function logout() {
+  const [{ auth }, { signOut }] = await Promise.all([backend, authSdk]);
+  await signOut(auth);
+}
+
+Promise.all([backend, authSdk]).then(([{ auth }, { onAuthStateChanged }]) => {
+  onAuthStateChanged(auth, user => {
+    const allowed = user?.emailVerified && user.email === adminEmail;
+    document.getElementById('loginScreen').style.display = allowed ? 'none' : 'flex';
+    document.getElementById('adminPanel').style.display = allowed ? 'block' : 'none';
+    showLoginError(user && !allowed ? 'Esta cuenta no tiene acceso al panel.' : '');
+    if (allowed) initPanel();
+    else citasEnMemoria = [];
+  });
+}).catch(() => showLoginError('No se pudo conectar con Firebase.'));
+
 function initPanel() {
   rellenarHorasSelects();
   rellenarFiltroServicios();
@@ -642,7 +622,12 @@ async function renderCitas() {
   document.getElementById('citasBody').innerHTML =
     '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--gris);">Cargando citas...</td></tr>';
 
-  citasEnMemoria = await getCitasAPI();
+  try { citasEnMemoria = await getCitasAPI(); }
+  catch {
+    document.getElementById('citasBody').innerHTML = '';
+    toast('No se pudieron cargar las citas desde Firebase');
+    return;
+  }
 
   let citas = [...citasEnMemoria];
 
@@ -673,16 +658,16 @@ async function renderCitas() {
         ? 'badge-confirmada' : c.estado === 'cancelada'
         ? 'badge-cancelada' : 'badge-pendiente';
       tr.innerHTML = `
-        <td><strong>${c.nombre}</strong></td>
+        <td><strong>${escapeHtml(c.nombre)}</strong></td>
         <td>${c.telefono || '—'}</td>
-        <td>${c.servicio}</td>
-        <td>${formatFecha(c.fecha)}</td>
-        <td>${c.hora}</td>
-        <td><span class="badge ${badgeClass}">${c.estado}</span></td>
+        <td>${escapeHtml(c.servicio)}</td>
+        <td>${escapeHtml(formatFecha(c.fecha))}</td>
+        <td>${escapeHtml(c.hora)}</td>
+        <td><span class="badge ${badgeClass}">${escapeHtml(c.estado)}</span></td>
         <td>
-          <button class="btn-icon" onclick="abrirEditar('${c.id}')">✏ Editar</button>
-          <button class="btn-icon whatsapp" onclick="abrirWhatsApp('${c.id}')">💬 WhatsApp</button>
-          <button class="btn-icon danger" onclick="abrirBorrar('${c.id}')">✕ Borrar</button>
+          <button class="btn-icon" onclick="abrirEditar('${encodeId(c.id)}')">✏ Editar</button>
+          <button class="btn-icon whatsapp" onclick="abrirWhatsApp('${encodeId(c.id)}')">💬 WhatsApp</button>
+          <button class="btn-icon danger" onclick="abrirBorrar('${encodeId(c.id)}')">✕ Borrar</button>
         </td>`;
       body.appendChild(tr);
     });
@@ -714,6 +699,7 @@ function formatFecha(f) {
 let citaEditandoId = null;
 
 function abrirEditar(id) {
+  id = decodeURIComponent(id);
   const cita = citasEnMemoria.find(c => c.id === id);
   if (!cita) return;
   citaEditandoId = id;
@@ -749,6 +735,7 @@ async function guardarEdicion() {
 let citaBorrandoId = null;
 
 function abrirBorrar(id) {
+  id = decodeURIComponent(id);
   citaBorrandoId = id;
   document.getElementById('modalBorrar').classList.add('open');
 }
@@ -772,6 +759,7 @@ document.querySelectorAll('.modal-overlay').forEach(overlay => {
 //  WHATSAPP
 // ══════════════════════════════════════════
 function abrirWhatsApp(id) {
+  id = decodeURIComponent(id);
   const cita = citasEnMemoria.find(c => c.id === id);
   if (!cita) return;
 
@@ -805,14 +793,8 @@ async function bloquearDia() {
   const motivo = document.getElementById('motivoDia').value;
   if (!dia) { alert('Selecciona una fecha'); return; }
 
-  const id = Date.now().toString();
-  const res = await fetch(API_URL, {
-    method: 'POST',
-    body: JSON.stringify({ action: 'bloquearDia', id, fecha: dia, motivo: motivo || 'Sin motivo' })
-  });
-  const data = await res.json();
-  if (!data.ok) { alert('Error al bloquear: ' + data.mensaje); return; }
-
+  try { await (await backend).writeBlock(crypto.randomUUID(), { tipo: 'dia', fecha: dia, motivo: motivo || 'Sin motivo' }); }
+  catch (error) { toast(error.message); return; }
   document.getElementById('bloquearDia').value = '';
   document.getElementById('motivoDia').value   = '';
   await renderBloqueos();
@@ -827,14 +809,8 @@ async function bloquearHora() {
   if (!fecha || !ini || !fin) { alert('Completa todos los campos'); return; }
   if (ini >= fin) { alert('La hora de inicio debe ser anterior a la de fin'); return; }
 
-  const id = Date.now().toString();
-  const res = await fetch(API_URL, {
-    method: 'POST',
-    body: JSON.stringify({ action: 'bloquearHora', id, fecha, ini, fin, motivo: motivo || 'Sin motivo' })
-  });
-  const data = await res.json();
-  if (!data.ok) { alert('Error al bloquear: ' + data.mensaje); return; }
-
+  try { await (await backend).writeBlock(crypto.randomUUID(), { tipo: 'hora', fecha, ini, fin, motivo: motivo || 'Sin motivo' }); }
+  catch (error) { toast(error.message); return; }
   document.getElementById('bloquearFechaHora').value  = '';
   document.getElementById('bloquearHoraInicio').value = '';
   document.getElementById('bloquearHoraFin').value    = '';
@@ -845,12 +821,7 @@ async function bloquearHora() {
 
 async function renderBloqueos() {
   try {
-    const res  = await fetch(API_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'getBloqueos' })
-    });
-    const data = await res.json();
-    const bloqueos = data.ok ? data.bloqueos : [];
+    const bloqueos = await (await backend).listBlocks();
 
     const dias  = bloqueos.filter(b => b.tipo === 'dia');
     const horas = bloqueos.filter(b => b.tipo === 'hora');
@@ -862,8 +833,8 @@ async function renderBloqueos() {
     dias.sort((a,b) => a.fecha.localeCompare(b.fecha)).forEach(d => {
       const el = document.createElement('div');
       el.className = 'blocked-item';
-      el.innerHTML = `<span>📅 ${formatFecha(d.fecha)} — ${d.motivo}</span>
-        <button class="btn-remove-block" onclick="desbloquearBloqueo('${d.id}')">✕</button>`;
+      el.innerHTML = `<span>📅 ${formatFecha(d.fecha)} — ${escapeHtml(d.motivo)}</span>
+        <button class="btn-remove-block" onclick="desbloquearBloqueo('${encodeId(d.id)}')">✕</button>`;
       ld.appendChild(el);
     });
 
@@ -874,8 +845,8 @@ async function renderBloqueos() {
     horas.sort((a,b) => (a.fecha+a.ini).localeCompare(b.fecha+b.ini)).forEach(h => {
       const el = document.createElement('div');
       el.className = 'blocked-item';
-      el.innerHTML = `<span>🕐 ${formatFecha(h.fecha)} ${h.ini}–${h.fin} — ${h.motivo}</span>
-        <button class="btn-remove-block" onclick="desbloquearBloqueo('${h.id}')">✕</button>`;
+      el.innerHTML = `<span>🕐 ${formatFecha(h.fecha)} ${h.ini}–${h.fin} — ${escapeHtml(h.motivo)}</span>
+        <button class="btn-remove-block" onclick="desbloquearBloqueo('${encodeId(h.id)}')">✕</button>`;
       lh.appendChild(el);
     });
   } catch(e) {
@@ -884,13 +855,11 @@ async function renderBloqueos() {
 }
 
 async function desbloquearBloqueo(id) {
-  const res  = await fetch(API_URL, {
-    method: 'POST',
-    body: JSON.stringify({ action: 'borrarBloqueo', id })
-  });
-  const data = await res.json();
-  await renderBloqueos();
-  toast(data.ok ? 'Bloqueo eliminado' : 'Error al eliminar');
+  try {
+    await (await backend).writeBlock(decodeURIComponent(id), null);
+    await renderBloqueos();
+    toast('Bloqueo eliminado');
+  } catch (error) { toast(error.message); }
 }
 
 // ══════════════════════════════════════════
@@ -898,8 +867,10 @@ async function desbloquearBloqueo(id) {
 // ══════════════════════════════════════════
 const DIAS_SEMANA = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
 
-function initConfig() {
-  const conf = getConf();
+async function initConfig() {
+  let conf;
+  try { conf = await (await backend).readSettings(); }
+  catch { toast('No se pudo leer la configuración'); return; }
   const diasActivos = conf.diasActivos || [0,1,2,3,4];
   const cont = document.getElementById('diasLaborales');
   cont.innerHTML = '';
@@ -922,36 +893,23 @@ function initConfig() {
   if (conf.cierre)   document.getElementById('configCierre').value   = conf.cierre;
 }
 
-function guardarDias() {
+async function guardarDias() {
   const btns = document.querySelectorAll('#diasLaborales button');
   const activos = [];
   btns.forEach(b => { if (b.dataset.active === '1') activos.push(Number(b.dataset.idx)); });
-  const conf = getConf(); conf.diasActivos = activos; saveConf(conf);
+  try { await (await backend).writeSettings({ diasActivos: activos }); } catch (error) { toast(error.message); return; }
   toast('Días laborales guardados');
 }
 
-function guardarHorario() {
+async function guardarHorario() {
   const ap = document.getElementById('configApertura').value;
   const ci = document.getElementById('configCierre').value;
   if (!ap || !ci) { alert('Selecciona apertura y cierre'); return; }
   if (ap >= ci)   { alert('La apertura debe ser antes del cierre'); return; }
-  const conf = getConf(); conf.apertura = ap; conf.cierre = ci; saveConf(conf);
+  try { await (await backend).writeSettings({ apertura: ap, cierre: ci }); } catch (error) { toast(error.message); return; }
   toast('Horario guardado');
 }
 
-function cambiarPassword() {
-  const actual   = document.getElementById('passActual').value;
-  const nueva    = document.getElementById('passNueva').value;
-  const confirma = document.getElementById('passConfirm').value;
-  if (actual !== getPass()) { alert('La contraseña actual es incorrecta'); return; }
-  if (nueva.length < 6)     { alert('La nueva contraseña debe tener al menos 6 caracteres'); return; }
-  if (nueva !== confirma)   { alert('Las contraseñas no coinciden'); return; }
-  localStorage.setItem(PASS_KEY, nueva);
-  document.getElementById('passActual').value  = '';
-  document.getElementById('passNueva').value   = '';
-  document.getElementById('passConfirm').value = '';
-  toast('Contraseña actualizada correctamente');
-}
 
 // ══════════════════════════════════════════
 //  EXPORTAR CSV
@@ -960,7 +918,7 @@ function exportarCSV() {
   if (!citasEnMemoria.length) { alert('No hay citas para exportar'); return; }
   let csv = 'Nombre,Teléfono,Servicio,Fecha,Hora,Estado,Notas\n';
   citasEnMemoria.forEach(c => {
-    csv += `"${c.nombre}","${c.telefono||''}","${c.servicio}","${c.fecha}","${c.hora}","${c.estado}","${c.notas||''}"\n`;
+    csv += `"${escapeHtml(c.nombre)}","${c.telefono||''}","${escapeHtml(c.servicio)}","${c.fecha}","${escapeHtml(c.hora)}","${escapeHtml(c.estado)}","${c.notas||''}"\n`;
   });
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url  = URL.createObjectURL(blob);

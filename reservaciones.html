@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reservaciones | Sáttra</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/reservaciones.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Montserrat:wght@300;400;500&display=swap">
+</head>
+<body class="reservations-page">
+  <header class="booking-header"><a href="index.html">← Sáttra</a><a href="perfil.html?volver=reservar">Perfil</a></header>
+  <main>
+  <section class="citas" id="citas">
+    <div class="container">
+      <h1 class="sr-only">Reservar cita</h1>
+      <form class="booking-form" id="bookingForm">
+          <div class="scheduler-calendar">
+            <div class="calendar-header">
+              <button type="button" id="prevMonth" class="calendar-nav" aria-label="Mes anterior">‹</button>
+              <h2 id="calendarTitle" aria-live="polite"></h2>
+              <button type="button" id="nextMonth" class="calendar-nav" aria-label="Mes siguiente">›</button>
+            </div>
+            <div class="calendar-weekdays" aria-hidden="true">
+              <div>Do</div><div>Lu</div><div>Ma</div><div>Mi</div><div>Ju</div><div>Vi</div><div>Sa</div>
+            </div>
+            <div class="calendar-days" id="calendarDays"></div>
+          </div>
+        <div class="booking-details">
+          <div class="scheduler-times">
+            <p class="times-label">Horarios disponibles</p>
+            <div class="time-slots" id="timeSlots" aria-live="polite">Selecciona un día en el calendario.</div>
+          </div>
+        <div class="form-group">
+          <label for="servicio">Servicio</label>
+          <select id="servicio" required>
+            <option value="">Selecciona un servicio...</option>
+            <option>Depilación Permanente</option>
+            <option>Hidrafacial Facial</option>
+            <option>Hidrafacial Corporal</option>
+            <option>Láser Antiedad</option>
+            <option>Microagujas</option>
+            <option>Hollywood Peel</option>
+            <option>Radiofrecuencia Tripolar</option>
+            <option>Cromoterapia</option>
+            <option>Lipolaser</option>
+            <option>Gimnasia Pasiva</option>
+            <option>Mesoterapia</option>
+            <option>Sueroterapia</option>
+            <option>Limpieza Facial</option>
+          </select>
+        </div>
+          <div class="form-group">
+            <label for="telefono">Teléfono / WhatsApp</label>
+            <input type="tel" id="telefono" autocomplete="tel" placeholder="8672-7070" required>
+          </div>
+          <p id="booking-account" role="status">Comprobando tu sesión…</p>
+          <a id="booking-profile" href="perfil.html?volver=reservar">Iniciar sesión o crear cuenta</a>
+          <div class="scheduler-buttons">
+            <button type="button" class="btn-reset" id="resetBtn">Reiniciar</button>
+            <button type="submit" class="btn-submit" id="submitBtn" disabled>Confirmar cita</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="confirm-msg" id="confirmMsg">
+        ✦ &nbsp; ¡Cita reservada con éxito! Te contactaremos al número indicado para confirmar tu horario.
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACTO -->
+  <section class="contacto" id="contacto">
+    <div class="container">
+      <p class="section-eyebrow">Encuéntranos</p>
+      <h2 class="section-title">Contacto</h2>
+      <div class="divider-gold centered"></div>
+      <div class="contact-grid">
+        <div class="contact-item">
+          <p class="contact-label">Dirección</p>
+          <p>Bagaces, Guanacaste<br>250 m este del Banco BCR</p>
+        </div>
+        <div class="contact-item">
+          <p class="contact-label">Teléfono / WhatsApp</p>
+          <p><a href="https://wa.me/50686727070" style="color:inherit;text-decoration:none;">8672-7070</a></p>
+        </div>
+        <div class="contact-item">
+          <p class="contact-label">Redes Sociales</p>
+          <p>@sattra_estetica</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  </main>
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/reservation-account.js"></script>
+</body>
+</html>

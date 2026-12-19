@@ -1,0 +1,73 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email == 'nene688090@gmail.com';
+    }
+    function customer() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function times() {
+      return ['08:00','08:30','09:00','09:30','10:00','10:30','11:00','11:30',
+              '12:00','12:30','13:00','13:30','14:00','14:30','15:00','15:30',
+              '16:00','16:30','17:00','17:30','18:00','18:30','19:00','19:30','20:00','20:30'];
+    }
+    function slot(fecha, hora) {
+      return /databases/$(database)/documents/ocupacion/$(fecha + '_' + hora);
+    }
+    function agenda(fecha) {
+      return /databases/$(database)/documents/agenda/$(fecha);
+    }
+    function validSlot(d) {
+      return d.fecha is string && d.fecha.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && d.indice is int && d.indice >= 0 && d.indice < times().size()
+        && times()[d.indice] == d.hora;
+    }
+    function available(d) {
+      return (d.indice == 0 || !existsAfter(slot(d.fecha, times()[d.indice - 1])))
+        && (d.indice == times().size() - 1 || !existsAfter(slot(d.fecha, times()[d.indice + 1])))
+        && (!exists(agenda(d.fecha)) || !(d.hora in get(agenda(d.fecha)).data.horas));
+    }
+    function newAppointment(id) {
+      let d = request.resource.data;
+      let reservation = slot(d.fecha, d.hora);
+      return customer() && d.keys().hasOnly(['uid','nombre','email','telefono','servicio',
+        'fecha','hora','indice','estado','notas','creada'])
+        && d.uid == request.auth.uid && d.email == request.auth.token.email
+        && d.nombre is string && d.nombre.size() > 0 && d.nombre.size() <= 120
+        && d.telefono is string && d.telefono.size() > 0 && d.telefono.size() <= 40
+        && d.servicio is string && d.servicio.size() > 0 && d.servicio.size() <= 100
+        && d.estado == 'pendiente' && d.notas == '' && d.creada == request.time
+        && validSlot(d) && !exists(reservation) && getAfter(reservation).data.cita == id;
+    }
+    match /citas/{id} {
+      allow read: if admin() || (customer() && resource.data.uid == request.auth.uid);
+      allow create: if admin() || newAppointment(id);
+      allow update, delete: if admin();
+    }
+    match /ocupacion/{id} {
+      allow read: if true;
+      allow create: if admin() || (customer()
+        && request.resource.data.keys().hasOnly(['fecha','hora','indice','cita'])
+        && validSlot(request.resource.data)
+        && id == request.resource.data.fecha + '_' + request.resource.data.hora
+        && available(request.resource.data)
+        && getAfter(/databases/$(database)/documents/citas/$(request.resource.data.cita)).data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/citas/$(request.resource.data.cita)).data.fecha == request.resource.data.fecha
+        && getAfter(/databases/$(database)/documents/citas/$(request.resource.data.cita)).data.hora == request.resource.data.hora);
+      allow update, delete: if admin();
+    }
+    match /agenda/{fecha} {
+      allow read: if true;
+      allow write: if admin();
+    }
+    match /bloqueos/{id} {
+      allow read, write: if admin();
+    }
+    match /configuracion/{id} {
+      allow read: if true;
+      allow write: if admin();
+    }
+  }
+}

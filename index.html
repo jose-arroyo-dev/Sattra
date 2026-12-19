@@ -1,553 +1,308 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SÄTTRA | Centro de Estética Avanzada</title>
-  <meta name="description" content="SATTRA Centro de Estética Avanzada. Depilación permanente, Hidrafacial, Láser antiedad y más. Bagaces, Guanacaste." />
-  <link rel="stylesheet" href="css/style.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet" />
-
-  <style>
-    /* ══════════════════════════════════════
-       HERO CON IMAGEN DE FONDO
-    ══════════════════════════════════════ */
-    .hero {
-      min-height: 100vh;
-      background:
-        linear-gradient(
-          to bottom,
-          rgba(26,26,26,0.50) 0%,
-          rgba(26,26,26,0.65) 55%,
-          rgba(26,26,26,0.92) 100%
-        ),
-        url('https://images.unsplash.com/photo-1560750588-73207b1ef5b8?w=1800&q=80&auto=format&fit=crop')
-        center center / cover no-repeat;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 120px 20px 80px;
-      position: relative;
-      overflow: hidden;
-    }
-    .hero::before { display: none; }
-
-    /* ══════════════════════════════════════
-       TARJETAS DE SERVICIOS CON IMAGEN
-    ══════════════════════════════════════ */
-    .services-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 2px;
-      background: var(--borde);
-      border: 1px solid var(--borde);
-    }
-
-    .service-card {
-      background: var(--blanco);
-      position: relative;
-      overflow: hidden;
-      cursor: default;
-      padding: 0;
-      text-align: left;
-      transition: none;
-    }
-
-    .service-card-img-wrap {
-      overflow: hidden;
-      position: relative;
-      height: 210px;
-    }
-    .service-card-img-wrap::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to bottom, transparent 45%, rgba(26,26,26,0.15) 100%);
-      pointer-events: none;
-    }
-
-    .service-card-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center top;
-      display: block;
-      filter: grayscale(8%);
-      transition: transform 0.55s ease, filter 0.55s ease;
-    }
-
-    .service-card:hover .service-card-img {
-      transform: scale(1.07);
-      filter: grayscale(0%);
-    }
-
-    .service-card-body {
-      padding: 20px 22px 24px;
-      border-top: 2px solid var(--borde);
-      background: var(--blanco);
-      transition: background 0.3s, border-color 0.3s;
-    }
-
-    .service-card:hover .service-card-body {
-      background: var(--negro);
-      border-color: var(--principal);
-    }
-    .service-card:hover .service-card-body h3   { color: var(--claro); }
-    .service-card:hover .service-card-body p    { color: rgba(255,255,255,0.55); }
-    .service-card:hover .service-card-body .service-icon { color: var(--claro); }
-
-    .service-card-body .service-icon {
-      font-size: 15px;
-      color: var(--principal);
-      margin-bottom: 9px;
-      display: block;
-      transition: color 0.3s;
-    }
-    .service-card-body h3 {
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: var(--negro);
-      margin-bottom: 7px;
-      transition: color 0.3s;
-    }
-    .service-card-body p {
-      font-size: 12px;
-      color: var(--gris);
-      line-height: 1.8;
-      transition: color 0.3s;
-    }
-
-    /* ══════════════════════════════════════
-       BOTÓN FLOTANTE WHATSAPP
-    ══════════════════════════════════════ */
-    .whatsapp-float {
-      position: fixed;
-      bottom: 28px;
-      right: 28px;
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      animation: waBounceIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-    }
-    .whatsapp-float:hover .wa-label {
-      opacity: 1;
-      transform: translateX(0);
-      pointer-events: auto;
-    }
-    .wa-label {
-      background: #1A1A1A;
-      color: #fff;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 10px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      padding: 8px 14px;
-      border: 1px solid rgba(86,159,150,0.3);
-      white-space: nowrap;
-      opacity: 0;
-      transform: translateX(10px);
-      transition: opacity 0.3s ease, transform 0.3s ease;
-      pointer-events: none;
-    }
-    .wa-btn {
-      width: 56px;
-      height: 56px;
-      background: #25d366;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 20px rgba(37,211,102,0.45);
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-      flex-shrink: 0;
-      position: relative;
-    }
-    .wa-btn svg { width: 28px; height: 28px; fill: #fff; }
-    .whatsapp-float:hover .wa-btn {
-      transform: scale(1.1);
-      box-shadow: 0 6px 28px rgba(37,211,102,0.6);
-    }
-    .wa-btn::before {
-      content: '';
-      position: absolute;
-      width: 56px; height: 56px;
-      border-radius: 50%;
-      background: rgba(37,211,102,0.35);
-      animation: waPulse 2.2s ease-out infinite;
-    }
-    @keyframes waPulse {
-      0%   { transform: scale(1); opacity: 0.7; }
-      100% { transform: scale(2); opacity: 0; }
-    }
-    @keyframes waBounceIn {
-      from { opacity: 0; transform: scale(0.5) translateY(20px); }
-      to   { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    @media (max-width: 480px) {
-      .whatsapp-float { bottom: 20px; right: 20px; }
-      .wa-label { display: none; }
-      .services-grid { grid-template-columns: 1fr; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142621">
+<title>Sáttra | Centro de Estética Avanzada</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:#142621;color:#fcf7ee;font:15px system-ui,sans-serif}
+main{position:relative;isolation:isolate;display:grid;grid-template-rows:auto 1fr auto auto;aspect-ratio:9/16;width:min(100%,56.25vh,520px);width:min(100%,56.25svh,520px);overflow:hidden;border-radius:20px;padding: max(12px,env(safe-area-inset-top)) clamp(10px,4vw,20px) max(12px,env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;grid-row:1}
+header,.caption{position:relative;z-index:1}
+.tour-nav{display:flex;align-items:center;gap:6px}
+.tour-nav button{padding:0 10px}
+.caption{grid-row:3;pointer-events:none}
+.bottom-nav{
+  grid-row:4;position:relative;z-index:6;display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;
+  margin-top:8px;padding:5px;border:1px solid #ffffff6b;border-radius:999px;
+  background:linear-gradient(145deg,#ffffff38,#00000026);color:#fffaf3;
+  box-shadow:inset 0 1px 1px #ffffff61,inset 0 -1px 2px #ffffff35,0 9px 24px #0006;
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .bottom-nav{
+    background:linear-gradient(145deg,#ffffff38,#00000019);
+    -webkit-backdrop-filter:blur(6px) saturate(1.15);
+    backdrop-filter:blur(6px) saturate(1.15);
+  }
+}
+.bottom-nav a{
+  display:grid;justify-items:center;align-content:center;gap:3px;
+  min-height:50px;border:1px solid transparent;border-radius:999px;color:inherit;
+  text-decoration:none;font-size:clamp(10px,2.8vw,13px);font-weight:600;
+  text-shadow:0 1px 3px #0009;touch-action:manipulation;
+}
+.bottom-nav a[aria-current]{
+  border-color:#ffffff4d;color:#fff;
+  background:linear-gradient(155deg,#ffffff48,#ffffff0e);
+  box-shadow:inset 0 1px 2px #ffffff45,inset 0 -1px 2px #ffffff22,0 2px 7px #0003;
+}
+.bottom-nav a:active{background-color:#ffffff25}
+.bottom-nav a:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.bottom-nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.brand{font:26px Georgia,serif;color:inherit;text-decoration:none}
+h1{font:normal 28px Georgia,serif;margin:10px 0 4px}
+p{margin:0;color:#d9e2d9}
+.stage{position:absolute;inset:0;overflow:hidden;isolation:isolate;background:#2c4037}
+.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.stage::after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(#081611c4,transparent 20%,transparent 62%,#081611ee)}
+#points{position:relative;z-index:4;height:100%;pointer-events:none}
+#points button{pointer-events:auto}
+.booking{position:absolute;left:73%;top:56%;z-index:4;transform:translate(-50%,-50%);display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;text-decoration:none;font-weight:600;white-space:nowrap}
+#status{z-index:5}
+#hint{min-height:2.8em}
+[hidden]{display:none!important}
+button{font:inherit;min-width:44px;min-height:44px;color:inherit;background:#244136;border:1px solid #a6bbaf;border-radius:999px;padding:0 14px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.42;cursor:default}
+.tour-nav button,.booking{border:1px solid #ffffff91;background:linear-gradient(145deg,#ffffff38,#00000019);color:#fff;box-shadow:inset 0 1px 2px #ffffff70,0 3px 12px #0004;text-shadow:0 1px 4px #000b;-webkit-backdrop-filter:blur(6px) saturate(1.15);backdrop-filter:blur(6px) saturate(1.15)}
+button:focus-visible,a:focus-visible{outline:3px solid #ffe0a0;outline-offset:3px}
+.hotspot{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:44px;height:44px;padding:0;background:none;border:0}
+.hotspot span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;background:linear-gradient(145deg,#ffffff48,#20332d33);border:1px solid #ffffff91;box-shadow:inset 0 1px 2px #fff9,0 3px 8px #0005;font-size:19px;line-height:1;text-shadow:0 1px 4px #000b;-webkit-backdrop-filter:blur(5px) saturate(1.35);backdrop-filter:blur(5px) saturate(1.35);pointer-events:none}
+@media(hover:hover){.hotspot:hover span{background-color:#ffffff30}}
+.hotspot:active{transform:translate(-50%,-50%) scale(.94)}
+.hotspot.door{width:auto;padding:0 10px}
+.hotspot.door span{width:auto;min-height:30px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:600}
+#status{position:absolute;bottom:calc(82px + env(safe-area-inset-bottom));left:12px;right:12px;background:#142621ee;padding:10px;border-radius:8px}
+@media(max-width:480px){main{border-radius:0}}
+</style>
+<script>
+const legacySection = { '#citas': 'citas', '#contacto': 'contacto' }[location.hash];
+if (legacySection) location.replace('reservaciones.html#' + legacySection);
+</script>
 </head>
 <body>
-
-  <!-- NAVBAR -->
-  <nav class="navbar">
-    <div class="nav-logo">
-      <img src="img/logo-sattra.png" alt="SÄTTRA" class="nav-logo-img" />
-    </div>
-    <ul class="nav-links" id="navLinks">
-      <li class="nav-item" data-gradient-from="#569F96" data-gradient-to="#A1C9C4">
-        <a href="#inicio">Inicio</a>
-      </li>
-      <li class="nav-item" data-gradient-from="#569F96" data-gradient-to="#1A1A1A">
-        <a href="#servicios">Servicios</a>
-      </li>
-      <li class="nav-item" data-gradient-from="#A1C9C4" data-gradient-to="#569F96">
-        <a href="#citas">Reservar</a>
-      </li>
-      <li class="nav-item" data-gradient-from="#569F96" data-gradient-to="#FFFFFF">
-        <a href="#contacto">Contacto</a>
-      </li>
-      <li class="nav-item nav-admin" data-gradient-from="#1A1A1A" data-gradient-to="#569F96">
-        <a href="admin.html">Admin</a>
-      </li>
-    </ul>
-    <button class="hamburger" id="hamburger">&#9776;</button>
+<main id="inicio">
+<header>
+  <a class="brand" href="#inicio">Sáttra</a>
+  <nav class="tour-nav" aria-label="Controles del recorrido">
+    <button id="other-room" type="button" hidden>Cabina corporal</button>
+    <button id="back" type="button" aria-label="Volver a la foto anterior" hidden>←</button>
   </nav>
-
-  <!-- HERO -->
-  <section class="hero" id="inicio">
-    <div class="hero-content">
-      <p class="hero-eyebrow">Centro de Estética Avanzada · Bagaces, Guanacaste</p>
-      <h1>SÄTTRA</h1>
-      <p class="hero-tagline">Estética · Bienestar · Tecnología</p>
-      <div class="divider-gold"></div>
-      <p class="hero-sub">Tecnología de vanguardia para tu mejor versión</p>
-      <a href="#citas" class="btn-hero">Reserva tu Cita</a>
-    </div>
-  </section>
-
-  <!-- SERVICIOS -->
-  <section class="servicios" id="servicios">
-    <div class="container">
-      <p class="section-eyebrow">Lo que ofrecemos</p>
-      <h2 class="section-title">Nuestros Servicios</h2>
-      <div class="divider-gold centered"></div>
-
-      <div class="services-grid">
-
-        <!-- 1. Depilación Permanente -->
-        <div class="service-card">
-          <div class="service-card-img-wrap">
-            <img class="service-card-img" src="img/depilacion_lacer.jpg" alt="Depilación Permanente" loading="lazy" />
-          </div>
-          <div class="service-card-body">
-            <span class="service-icon">✦</span>
-            <h3>Depilación Permanente</h3>
-            <p>Elimina el vello de forma definitiva con tecnología láser de última generación.</p>
-          </div>
-        </div>
-
-        <!-- 2. Hidrafacial -->
-        <div class="service-card">
-          <div class="service-card-img-wrap">
-            <img class="service-card-img" src="img/hidrafacial.png" alt="Hidrafacial" loading="lazy" />
-          </div>
-          <div class="service-card-body">
-            <span class="service-icon">◈</span>
-            <h3>Hidrafacial</h3>
-            <p>Tratamiento facial y corporal con hidratación intensiva y limpieza profunda.</p>
-          </div>
-        </div>
-
-        <!-- 3. Láser Antiedad -->
-        <div class="service-card">
-          <div class="service-card-img-wrap">
-            <img class="service-card-img" src="img/laser_antiedad.jpg" alt="Láser Antiedad" loading="lazy" />
-          </div>
-          <div class="service-card-body">
-            <span class="service-icon">◉</span>
-            <h3>Láser Antiedad</h3>
-            <p>Rejuvenecimiento cutáneo para reducir arrugas y manchas de forma efectiva.</p>
-          </div>
-        </div>
-
-        <!-- 4. Microagujas -->
-        <div class="service-card">
-          <div class="service-card-img-wrap">
-            <img class="service-card-img" src="img/micro_agujas.webp" alt="Microagujas" loading="lazy" />
-          </div>
-          <div class="service-card-body">
-            <span class="service-icon">◎</span>
-            <h3>Microagujas</h3>
-            <p>Estimulación natural del colágeno para piel firme, lisa y radiante.</p>
-          </div>
-        </div>
-
-        <!-- 5. Hollywood Peel -->
-        <div class="service-card">
-          <div class="service-card-img-wrap">
-            <img class="service-card-img" src="img/holiwood_peel.jpeg" alt="Hollywood Peel" loading="lazy" />
-          </div>
-          <div class="service-card-body">
-            <span class="service-icon">✧</span>
-            <h3>Hollywood Peel</h3>
-            <p>El tratamiento favorito de las celebridades. Piel luminosa en una sola sesión.</p>
-          </div>
-        </div>
-
-        <!-- 6. Radiofrecuencia Tripolar -->
-        <div class="service-card">
-          <div class="service-card-img-wrap">
-            <img class="service-card-img" src="img/Radiofrecuencia-tripolar.jpg" alt="Radiofrecuencia Tripolar" loading="lazy" />
-          </div>
-          <div class="service-card-body">
-            <span class="service-icon">◐</span>
-            <h3>Radiofrecuencia Tripolar</h3>
-            <p>Reafirma y modela el cuerpo con energía de triple acción no invasiva.</p>
-          </div>
-        </div>
-
-        <!-- 7. Cromoterapia -->
-        <div class="service-card">
-          <div class="service-card-img-wrap">
-            <img class="service-card-img" src="img/cromoterapia.jpg" alt="Cromoterapia" loading="lazy" />
-          </div>
-          <div class="service-card-body">
-            <span class="service-icon">◑</span>
-            <h3>Cromoterapia</h3>
-            <p>Terapia de luz y color para equilibrar el cuerpo, la mente y las emociones.</p>
-          </div>
-        </div>
-
-        <!-- 8. Lipolaser -->
-        <div class="service-card">
-          <div class="service-card-img-wrap">
-            <img class="service-card-img" src="img/lipolaser.jpg" alt="Lipolaser" loading="lazy" />
-          </div>
-          <div class="service-card-body">
-            <span class="service-icon">◒</span>
-            <h3>Lipolaser</h3>
-            <p>Reducción localizada de grasa con láser no invasivo y sin dolor.</p>
-          </div>
-        </div>
-
-        <!-- 9. Gimnasia Pasiva -->
-        <div class="service-card">
-          <div class="service-card-img-wrap">
-            <img class="service-card-img" src="img/gimnacia_pasiva.jpg" alt="Gimnasia Pasiva" loading="lazy" />
-          </div>
-          <div class="service-card-body">
-            <span class="service-icon">◓</span>
-            <h3>Gimnasia Pasiva</h3>
-            <p>Tonificación muscular mediante electroestimulación sin esfuerzo físico.</p>
-          </div>
-        </div>
-
-        <!-- 10. Mesoterapia -->
-        <div class="service-card">
-          <div class="service-card-img-wrap">
-            <img class="service-card-img" src="img/mesoterapia.jpg" alt="Mesoterapia" loading="lazy" />
-          </div>
-          <div class="service-card-body">
-            <span class="service-icon">◔</span>
-            <h3>Mesoterapia</h3>
-            <p>Microinyecciones con vitaminas y activos para rejuvenecer piel y reducir grasa.</p>
-          </div>
-        </div>
-
-        <!-- 11. Faciales Premium -->
-        <div class="service-card">
-          <div class="service-card-img-wrap">
-            <img class="service-card-img"
-              src="img/faciales_premium.png"
-              alt="Faciales Premium" loading="lazy" />
-          </div>
-          <div class="service-card-body">
-            <span class="service-icon">◕</span>
-            <h3>Faciales Premium</h3>
-            <p><br>Tratamientos avanzados que revitalizan, hidratan y transforman tu piel desde el interior. En este proceso se aplican exosomas, péptidos, oligopéptidos, peelings, ácido hialurónico, oligopéptidos y ADN de salmón para mejorar la textura, elasticidad y luminosidad de la piel, brindando un efecto rejuvenecedor y saludable.</p>
-          </div>
-        </div>
-
-        <!-- 12. Limpieza Facial -->
-        <div class="service-card">
-          <div class="service-card-img-wrap">
-            <img class="service-card-img" src="img/limpieza_facial.png" alt="Limpieza Facial" loading="lazy" />
-          </div>
-          <div class="service-card-body">
-            <span class="service-icon">✦</span>
-            <h3>Limpieza Facial</h3>
-            <p>Higienización profunda del rostro para eliminar impurezas y renovar la piel.</p>
-          </div>
-        </div>
-
-      </div><!-- /services-grid -->
-    </div>
-  </section>
-
-  <!-- RESERVA DE CITAS -->
-  <section class="citas" id="citas">
-    <div class="container">
-      <p class="section-eyebrow">Agenda tu visita</p>
-      <h2 class="section-title">Reserva tu Cita</h2>
-      <div class="divider-gold centered"></div>
-
-      <form class="booking-form" id="bookingForm">
-        <!-- DATOS PERSONALES -->
-        <div class="form-row">
-          <div class="form-group">
-            <label for="nombre">Nombre completo</label>
-            <input type="text" id="nombre" placeholder="Tu nombre completo" required />
-          </div>
-          <div class="form-group">
-            <label for="telefono">Teléfono / WhatsApp</label>
-            <input type="tel" id="telefono" placeholder="8672-7070" required />
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="email">Correo electrónico</label>
-          <input type="email" id="email" placeholder="correo@ejemplo.com" required />
-        </div>
-
-        <div class="form-group">
-          <label for="servicio">Servicio</label>
-          <select id="servicio" required>
-            <option value="">Selecciona un servicio...</option>
-            <option>Depilación Permanente</option>
-            <option>Hidrafacial Facial</option>
-            <option>Hidrafacial Corporal</option>
-            <option>Láser Antiedad</option>
-            <option>Microagujas</option>
-            <option>Hollywood Peel</option>
-            <option>Radiofrecuencia Tripolar</option>
-            <option>Cromoterapia</option>
-            <option>Lipolaser</option>
-            <option>Gimnasia Pasiva</option>
-            <option>Mesoterapia</option>
-            <option>Sueroterapia</option>
-            <option>Limpieza Facial</option>
-          </select>
-        </div>
-
-        <!-- CALENDARIO Y HORAS -->
-        <div class="calendar-scheduler">
-          <div class="scheduler-calendar">
-            <div class="calendar-header">
-              <button type="button" id="prevMonth" class="calendar-nav">←</button>
-              <h3 id="calendarTitle"></h3>
-              <button type="button" id="nextMonth" class="calendar-nav">→</button>
-            </div>
-            <div class="calendar-weekdays">
-              <div>Do</div><div>Lu</div><div>Ma</div><div>Mi</div><div>Ju</div><div>Vi</div><div>Sa</div>
-            </div>
-            <div class="calendar-days" id="calendarDays"></div>
-          </div>
-
-          <div class="scheduler-times">
-            <p class="times-label">Selecciona una hora</p>
-            <div class="time-slots" id="timeSlots"></div>
-          </div>
-        </div>
-
-        <!-- NOTAS -->
-        <div class="form-group">
-          <label for="notas">Notas adicionales (opcional)</label>
-          <textarea id="notas" rows="3" placeholder="¿Tienes alguna consulta o indicación especial?"></textarea>
-        </div>
-
-        <!-- BOTONES -->
-        <div class="scheduler-buttons">
-          <button type="button" class="btn-reset" id="resetBtn">Reiniciar</button>
-          <button type="submit" class="btn-submit" id="submitBtn">Confirmar Cita</button>
-        </div>
-      </form>
-
-      <div class="confirm-msg" id="confirmMsg">
-        ✦ &nbsp; ¡Cita reservada con éxito! Te contactaremos al número indicado para confirmar tu horario.
-      </div>
-    </div>
-  </section>
-
-  <!-- CONTACTO -->
-  <section class="contacto" id="contacto">
-    <div class="container">
-      <p class="section-eyebrow">Encuéntranos</p>
-      <h2 class="section-title">Contacto</h2>
-      <div class="divider-gold centered"></div>
-      <div class="contact-grid">
-        <div class="contact-item">
-          <p class="contact-label">Dirección</p>
-          <p>Bagaces, Guanacaste<br>250 m este del Banco BCR</p>
-        </div>
-        <div class="contact-item">
-          <p class="contact-label">Teléfono / WhatsApp</p>
-          <p><a href="https://wa.me/50686727070" style="color:inherit;text-decoration:none;">8672-7070</a></p>
-        </div>
-        <div class="contact-item">
-          <p class="contact-label">Horario</p>
-          <p>Lunes a Viernes<br>8:00 am – 9:00 pm</p>
-        </div>
-        <div class="contact-item">
-          <p class="contact-label">Redes Sociales</p>
-          <p>@sattra_estetica</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="footer">
-    <div class="footer-content">
-      <p>© 2025 <span>SÄTTRA</span> · Centro de Estética Avanzada · Bagaces, Guanacaste</p>
-      <div class="footer-dev">
-        <span class="dev-text">Developed by A&H Solutions</span>
-        <img src="img/A&Hsn.png" alt="A&H Solutions" class="dev-logo" />
-      </div>
-    </div>
-  </footer>
-
-  <!-- MENÚ FLOTANTE MOBILE -->
-  <div class="floating-action-menu" id="floatingMenu">
-    <button class="fab-button" id="fabButton" aria-label="Abrir menú" type="button">
-      <svg viewBox="0 0 24 24">
-        <line x1="12" y1="5" x2="12" y2="19"></line>
-        <line x1="5" y1="12" x2="19" y2="12"></line>
-      </svg>
-    </button>
-    <nav class="fab-menu">
-      <a href="#inicio" class="fab-item">Inicio</a>
-      <a href="#servicios" class="fab-item">Servicios</a>
-      <a href="#citas" class="fab-item">Reservar</a>
-      <a href="#contacto" class="fab-item">Contacto</a>
-      <a href="admin.html" class="fab-item">Admin</a>
-    </nav>
-  </div>
-
-  <!-- BOTÓN FLOTANTE WHATSAPP -->
-  <a
-    class="whatsapp-float"
-    href="https://wa.me/50686727070?text=Hola%20SÄTTRA%20👋%2C%20me%20gustaría%20obtener%20más%20información%20sobre%20sus%20servicios."
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="Contactar por WhatsApp"
-  >
-    <span class="wa-label">Escríbenos</span>
-    <span class="wa-btn">
-      <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-        <path d="M16 .5C7.439.5.5 7.439.5 16c0 2.777.726 5.42 2.103 7.745L.5 31.5l8.02-2.073A15.44 15.44 0 0 0 16 31.5C24.561 31.5 31.5 24.561 31.5 16S24.561.5 16 .5zm0 28.222a13.7 13.7 0 0 1-6.979-1.907l-.5-.298-5.184 1.339 1.373-4.999-.327-.514A13.676 13.676 0 0 1 2.278 16C2.278 8.418 8.418 2.278 16 2.278S29.722 8.418 29.722 16 23.582 28.722 16 28.722zm7.51-10.252c-.412-.206-2.437-1.2-2.814-1.337-.377-.137-.651-.206-.925.206s-1.062 1.337-1.302 1.611c-.24.274-.48.309-.892.103-.412-.206-1.739-.641-3.312-2.043-1.224-1.09-2.05-2.436-2.29-2.848-.24-.412-.026-.635.18-.84.185-.184.412-.48.618-.72.206-.24.274-.412.412-.686.137-.274.069-.515-.034-.72-.103-.206-.925-2.23-1.268-3.054-.334-.801-.673-.692-.925-.705l-.788-.013c-.274 0-.72.103-1.097.515-.377.412-1.44 1.406-1.44 3.43s1.474 3.978 1.68 4.252c.206.274 2.9 4.43 7.027 6.208.982.424 1.748.677 2.346.867.986.314 1.883.27 2.592.164.791-.118 2.437-.996 2.78-1.958.343-.961.343-1.786.24-1.958-.103-.172-.377-.275-.788-.48z"/>
-      </svg>
-    </span>
+</header>
+<div class="caption" aria-live="polite"><h1 id="title">Recepción</h1><p id="hint">Toca Entrar en la puerta para ir a la cabina.</p></div>
+<div class="stage" id="stage">
+<img class="photo" src="img/recorrido/2.jpg" alt="Recepción de Sáttra" fetchpriority="high">
+<img class="photo" alt="" hidden>
+<canvas id="dissolve" aria-hidden="true" hidden></canvas>
+<div id="points"></div>
+<a class="booking" id="booking" href="reservaciones.html#citas" hidden>Agendar cita</a>
+<p id="status" role="status" hidden></p>
+</div>
+<nav class="bottom-nav" aria-label="Navegación principal">
+  <a href="#inicio" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg>
+    Inicio
   </a>
+  <a href="reservaciones.html#citas">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/></svg>
+    Reservar
+  </a>
+  <a href="perfil.html">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>
+    Perfil
+  </a>
+</nav>
+</main>
+<script src="js/transition.js"></script>
+<script>
+const scenes = [
+  null,
+  { title: 'Recepción', hint: 'Toca Entrar en la puerta para ir a la cabina.', points: [[12, 51, 3, 'Entrar a la cabina', 'Entrar']] },
+  { title: 'Entrada a la cabina', points: [[32, 53, 4, 'Entrar a la cabina facial']] },
+  { title: 'Cabina facial', hint: 'Toca una máquina para verla de cerca.', points: [[10, 56, 13, 'Ver equipo de pantalla blanca'], [27, 50, 8, 'Ver Silverfox'], [78, 48, 7, 'Ver equipo facial'], [39, 47, 5, 'Ver Sorisa'], [88, 64, 6, 'Ver Ultramax']] },
+  { title: 'Sorisa BELEX-07' },
+  { title: 'Ultramax' },
+  { title: 'Equipo facial' },
+  { title: 'Silverfox F-834' },
+  { title: 'Cabina corporal', hint: 'Toca una máquina para verla de cerca.', points: [[90, 64, 10, 'Ver equipo de cabina corporal'], [54, 45, 11, 'Ver StarNova'], [23, 53, 12, 'Ver electroestimulación']] },
+  { title: 'Equipo de cabina corporal' },
+  { title: 'StarNova' },
+  { title: 'Electroestimulación' },
+  { title: 'Equipo de pantalla blanca' }
+];
+const photos = [...document.querySelectorAll('.photo')];
+const points = document.querySelector('#points');
+const booking = document.querySelector('#booking');
+const status = document.querySelector('#status');
+const previous = document.querySelector('#back');
+const otherRoom = document.querySelector('#other-room');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const stage = document.querySelector('#stage');
+const canvas = document.querySelector('#dissolve');
+let dissolve;
+let gesture;
+let active = 0;
+const homeScene = 2;
+let current = homeScene;
+let busy = false;
+const history = [];
+const cache = new Map();
 
-  <script src="js/main.js"></script>
+function loadPhoto(number) {
+  if (!cache.has(number)) {
+    const image = new Image();
+    image.src = 'img/recorrido/' + number + '.jpg';
+    cache.set(number, image.decode().then(() => image).catch(error => {
+      cache.delete(number);
+      throw error;
+    }));
+  }
+  return cache.get(number);
+}
+
+function draw() {
+  const scene = scenes[current - 1];
+  booking.hidden = current !== 2;
+  document.querySelector('#title').textContent = scene.title;
+  document.querySelector('#hint').textContent = scene.hint ?? (scene.points ? 'Toca el punto para seguir el recorrido.' : 'Usa la flecha superior para volver.');
+  previous.hidden = !history.length;
+  otherRoom.hidden = current !== 4;
+  points.replaceChildren(...(scene.points ?? []).map(([x,y,target,label,caption]) => {
+    const button = document.createElement('button');
+    button.className = 'hotspot';
+    if (caption) button.classList.add('door');
+    button.type = 'button';
+    button.style.left = x + '%';
+    button.style.top = y + '%';
+    const icon = document.createElement('span');
+    icon.textContent = caption ?? '+';
+    icon.setAttribute('aria-hidden', 'true');
+    button.append(icon);
+    button.setAttribute('aria-label', label);
+    button.addEventListener('click', async () => {
+      await go(target, x, y);
+      if (document.activeElement === document.body) previous.focus({preventScroll:true});
+    });
+    return button;
+  }));
+  const upcoming = new Set([current + 1, current === 4 ? 9 : current, ...(scene.points ?? []).map(point => point[2])]);
+  for (const number of upcoming) {
+    if (number <= scenes.length) loadPhoto(number).catch(() => {});
+  }
+}
+
+function animateScene(outgoing, incoming, decoded, x, y, scroll) {
+  if (reduced.matches) return Promise.resolve();
+  let useShader = false;
+  try {
+    dissolve ??= window.createDissolve?.(canvas) ?? false;
+    useShader = dissolve && dissolve.prepare([outgoing, decoded], x, y);
+  } catch {
+    dissolve = false;
+  }
+  const origin = x + '% ' + y + '%';
+  outgoing.style.transformOrigin = incoming.style.transformOrigin = origin;
+  incoming.style.opacity = '0';
+  return new Promise(resolve => {
+    let progress = 0;
+    let last = performance.now();
+    const start = last;
+    function paint(now) {
+      const dt = Math.min(45, now - last);
+      last = now;
+      const previousProgress = progress;
+      if (scroll) {
+        const target = now - scroll.lastInput > 125 ? 1 : Math.min(.94, scroll.distance / 340);
+        progress += (target - progress) * (1 - Math.exp(-dt / 85));
+      } else {
+        const time = Math.min(1, (now - start) / 720);
+        progress = time * time * (3 - 2 * time);
+      }
+      if (progress > .997) progress = 1;
+      const speed = Math.min(1, Math.abs(progress - previousProgress) * 24);
+      useShader = useShader && dissolve.paint(progress, speed);
+      canvas.hidden = !useShader;
+      if (!useShader) {
+        outgoing.style.transform = 'scale(' + (1 + .23 * progress) + ')';
+        outgoing.style.filter = 'blur(' + (6 * Math.sin(progress * Math.PI)) + 'px)';
+        incoming.style.transform = 'scale(' + (1 + .10 * (1 - progress)) + ')';
+        incoming.style.opacity = progress;
+      }
+      if (progress < 1) {
+        requestAnimationFrame(paint);
+        return;
+      }
+      outgoing.hidden = true;
+      canvas.hidden = true;
+      for (const photo of [outgoing, incoming]) {
+        photo.style.transform = photo.style.transformOrigin = photo.style.filter = photo.style.opacity = '';
+      }
+      resolve();
+    }
+    requestAnimationFrame(paint);
+  });
+}
+
+async function go(target, x = 50, y = 50, backward = false, scroll = null) {
+  if (busy || target === current || !scenes[target - 1]) return;
+  busy = true;
+  status.hidden = true;
+  try {
+    const outgoing = photos[active];
+    const incoming = photos[1 - active];
+    const decoded = await loadPhoto(target);
+    incoming.src = decoded.src;
+    await incoming.decode();
+    incoming.alt = scenes[target - 1].title;
+    incoming.hidden = false;
+    incoming.style.zIndex = 1;
+    points.hidden = true;
+    booking.hidden = true;
+    await animateScene(outgoing, incoming, decoded, x, y, scroll);
+    outgoing.hidden = true;
+    incoming.style.zIndex = '';
+    active = 1 - active;
+    if (backward) history.pop();
+    else if (target === homeScene) history.length = 0;
+    else history.push(current);
+    current = target;
+    draw();
+  } catch {
+    status.textContent = 'No se pudo cargar esta foto. Intenta de nuevo.';
+    status.hidden = false;
+  } finally {
+    gesture = null;
+    points.hidden = false;
+    booking.hidden = current !== 2;
+    busy = false;
+  }
+}
+previous.addEventListener('click', () => go(history.at(-1), 50, 50, true));
+otherRoom.addEventListener('click', async () => {
+  await go(9);
+  if (otherRoom.hidden) previous.focus({preventScroll:true});
+});
+let lastWheel = -Infinity;
+stage.addEventListener('wheel', event => {
+  if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) || !event.deltaY) return;
+  const now = performance.now();
+  const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1);
+  const direction = Math.sign(delta);
+  const continuing = now - lastWheel < 125;
+  lastWheel = now;
+  if (gesture) {
+    event.preventDefault();
+    gesture.distance = Math.max(0, gesture.distance + delta * gesture.direction);
+    gesture.lastInput = now;
+    return;
+  }
+  const target = direction < 0 ? history.at(-1) : current + 1;
+  if (!scenes[target - 1]) return;
+  event.preventDefault();
+  if (busy || continuing) return;
+  gesture = { direction, distance: Math.abs(delta), lastInput: now };
+  go(target, 50, 50, direction < 0, gesture);
+}, { passive: false });
+document.querySelectorAll('a[href="#inicio"]').forEach(link => {
+  link.addEventListener('click', event => {
+    event.preventDefault();
+    go(homeScene);
+  });
+});
+draw();
+</script>
 </body>
 </html>

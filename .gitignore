@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.local/
+backups/
+*.local.json
+*service-account*.json
+*firebase-adminsdk*.json
+*.pem
+*.key
+firebase-debug.log*
+.firebase/
