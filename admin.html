@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
+  <meta name="robots" content="noindex">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SÄTTRA · Panel de Administración</title>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet" />
@@ -319,7 +320,7 @@
         </div>
 
         <div class="filter-bar">
-          <input type="text" id="filterNombre" placeholder="Buscar por nombre..." oninput="renderCitas()" />
+          <input type="search" id="filterNombre" placeholder="Nombre, correo o teléfono" aria-label="Buscar citas" oninput="renderCitas(false)" />
           <input type="date" id="filterFecha" onchange="renderCitas()" />
           <select id="filterEstado" onchange="renderCitas()">
             <option value="">Todos los estados</option>
@@ -337,6 +338,7 @@
             <thead>
               <tr>
                 <th>Nombre</th>
+                <th>Correo</th>
                 <th>Teléfono</th>
                 <th>Servicio</th>
                 <th>Fecha</th>
@@ -619,25 +621,28 @@ function showTab(name, e) {
 // ══════════════════════════════════════════
 let citasEnMemoria = [];
 
-async function renderCitas() {
-  document.getElementById('citasBody').innerHTML =
-    '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--gris);">Cargando citas...</td></tr>';
+async function renderCitas(refresh = true) {
+  if (refresh) {
+    document.getElementById('citasBody').innerHTML =
+      '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--gris);">Cargando citas...</td></tr>';
 
-  try { citasEnMemoria = await getCitasAPI(); }
-  catch {
-    document.getElementById('citasBody').innerHTML = '';
-    toast('No se pudieron cargar las citas desde Firebase');
-    return;
+    try { citasEnMemoria = await getCitasAPI(); }
+    catch {
+      document.getElementById('citasBody').innerHTML = '';
+      toast('No se pudieron cargar las citas desde Firebase');
+      return;
+    }
   }
 
   let citas = [...citasEnMemoria];
 
-  const fn = document.getElementById('filterNombre').value.toLowerCase();
+  const fn = document.getElementById('filterNombre').value.trim().toLowerCase();
   const ff = document.getElementById('filterFecha').value;
   const fe = document.getElementById('filterEstado').value;
   const fs = document.getElementById('filterServicio').value;
 
-  if (fn) citas = citas.filter(c => c.nombre.toLowerCase().includes(fn));
+  if (fn) citas = citas.filter(c =>
+    [c.nombre, c.email, c.telefono].some(value => String(value ?? '').toLowerCase().includes(fn)));
   if (ff) citas = citas.filter(c => c.fecha === ff);
   if (fe) citas = citas.filter(c => c.estado === fe);
   if (fs) citas = citas.filter(c => c.servicio === fs);
@@ -660,7 +665,8 @@ async function renderCitas() {
         ? 'badge-cancelada' : 'badge-pendiente';
       tr.innerHTML = `
         <td><strong>${escapeHtml(c.nombre)}</strong></td>
-        <td>${c.telefono || '—'}</td>
+        <td>${escapeHtml(c.email || '—')}</td>
+        <td>${escapeHtml(c.telefono || '—')}</td>
         <td>${escapeHtml(c.servicio)}</td>
         <td>${escapeHtml(formatFecha(c.fecha))}</td>
         <td>${escapeHtml(c.hora)}</td>
@@ -727,7 +733,7 @@ async function guardarEdicion() {
   });
   cerrarModal();
   await renderCitas();
-  toast(resultado.ok ? 'Cita actualizada correctamente' : 'Error al actualizar');
+  toast(resultado.ok ? 'Cita actualizada correctamente' : resultado.mensaje || 'Error al actualizar');
 }
 
 // ══════════════════════════════════════════
@@ -917,9 +923,14 @@ async function guardarHorario() {
 // ══════════════════════════════════════════
 function exportarCSV() {
   if (!citasEnMemoria.length) { alert('No hay citas para exportar'); return; }
-  let csv = 'Nombre,Teléfono,Servicio,Fecha,Hora,Estado,Notas\n';
+  let csv = 'Nombre,Correo,Teléfono,Servicio,Fecha,Hora,Estado,Notas\n';
+  const csvCell = value => {
+    const text = String(value ?? '');
+    const safe = /^[\s]*[=+@-]/.test(text) || /^[\t\r\n]/.test(text) ? "'" + text : text;
+    return '"' + safe.replaceAll('"', '""') + '"';
+  };
   citasEnMemoria.forEach(c => {
-    csv += `"${escapeHtml(c.nombre)}","${c.telefono||''}","${escapeHtml(c.servicio)}","${c.fecha}","${escapeHtml(c.hora)}","${escapeHtml(c.estado)}","${c.notas||''}"\n`;
+    csv += [c.nombre, c.email, c.telefono, c.servicio, c.fecha, c.hora, c.estado, c.notas].map(csvCell).join(',') + '\n';
   });
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url  = URL.createObjectURL(blob);
