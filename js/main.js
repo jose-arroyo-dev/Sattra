@@ -237,7 +237,9 @@ if (form) {
     const draft = JSON.parse(sessionStorage.getItem(draftKey));
     sessionStorage.removeItem(draftKey);
     if (draft) {
-      document.getElementById('servicio').value = draft.service;
+      const service = document.getElementById('servicio');
+      service.value = draft.service;
+      service.dispatchEvent(new Event('change', { bubbles: true }));
       if (/^\d{4}-\d{2}-\d{2}$/.test(draft.date) && draft.date >= formatoFecha(new Date())) {
         selectedDate = draft.date;
         selectedTime = TODAS_LAS_HORAS.includes(draft.time) ? draft.time : null;
@@ -259,11 +261,9 @@ if (form) {
       return;
     }
     if (btnSubmit.dataset.sending === 'true') return;
-    const { nombre, email } = customer;
-    const telefono = (document.getElementById('telefono')?.value || '').trim();
     const servicio = document.getElementById('servicio')?.value || '';
 
-    if (!nombre || !telefono || !email || !servicio || !selectedDate || !selectedTime) {
+    if (!servicio || !selectedDate || !selectedTime) {
       alert('Por favor completa todos los campos obligatorios, incluyendo la fecha y hora.');
       return;
     }
@@ -294,7 +294,7 @@ if (form) {
     }
 
     try {
-      await createAppointment({ telefono, servicio, fecha: selectedDate, hora: selectedTime });
+      await createAppointment({ servicio, fecha: selectedDate, hora: selectedTime });
         if (confirmMsg) {
           confirmMsg.style.display = 'block';
           confirmMsg.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -318,7 +318,7 @@ if (form) {
       await cargarHorasDisponibles();
     } finally {
       if (btnSubmit) {
-        btnSubmit.textContent = 'Confirmar cita';
+        btnSubmit.textContent = 'Agendar cita';
         delete btnSubmit.dataset.sending;
         btnSubmit.disabled = false;
       }

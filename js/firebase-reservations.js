@@ -13,6 +13,8 @@ const appointments = collection(db, 'citas');
 const occupied = collection(db, 'ocupacion');
 const blocks = collection(db, 'bloqueos');
 const settings = doc(db, 'configuracion', 'reservas');
+export const readCustomerProfile = async uid => (await getDoc(doc(db, 'perfiles', uid))).data() ?? {};
+export const saveCustomerPhone = (uid, telefono) => setDoc(doc(db, 'perfiles', uid), { telefono });
 export const hours = Array.from({ length: 26 }, (_, i) => {
   return String(8 + Math.floor(i / 2)).padStart(2, '0') + (i % 2 ? ':30' : ':00');
 });
@@ -42,8 +44,10 @@ export async function availability(fecha) {
 export async function createAppointment(cita) {
   const user = auth.currentUser;
   if (!user?.emailVerified || !user.displayName?.trim()) throw new Error('Inicia sesión con un perfil verificado.');
+  const { telefono } = await readCustomerProfile(user.uid);
+  if (!telefono) throw new Error('Guarda tu teléfono en el perfil antes de reservar.');
   const ref = doc(appointments);
-  const data = { nombre: user.displayName.trim(), email: user.email, telefono: cita.telefono,
+  const data = { nombre: user.displayName.trim(), email: user.email, telefono,
     servicio: cita.servicio, fecha: cita.fecha, hora: cita.hora, estado: 'pendiente',
     notas: '', uid: user.uid, creada: serverTimestamp() };
   await writeAppointment(ref, data, false, true);

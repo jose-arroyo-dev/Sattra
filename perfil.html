@@ -21,6 +21,9 @@
     label { font-size: 13px; font-weight: 650; }
     input { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid #cfd7d1; border-radius: 11px; color: inherit; background: #fff; font: inherit; }
     input[readonly] { background: #f2f4f1; }
+    input[aria-invalid="true"] { border-color: #ad293c; background: #fff7f8; }
+    input[aria-invalid="true"]:focus-visible { outline-color: #ad293c; }
+    .field-error { margin: 0; color: #ad293c; font-size: 13px; line-height: 1.4; }
     button { min-height: 44px; font: inherit; cursor: pointer; touch-action: manipulation; }
     button:disabled { cursor: default; }
     button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #468060; outline-offset: 3px; }
@@ -36,6 +39,9 @@
     .google svg { width: 19px; height: 19px; }
     .google[data-state] svg { display: none; }
     button[data-state="success"] { color: #fff; background: #31774c; border-color: #31774c; }
+    #profile-form button[data-state="loading"] { background: #2d302e; border-color: #2d302e; }
+    #profile-form button[data-state="error"] { color: #fff; background: #ad293c; border-color: #ad293c; }
+    #profile-form button[data-state="error"]::before { content: '×'; font-size: 24px; line-height: 1; }
     [data-state="loading"]::before { content: ''; box-sizing: border-box; display: inline-block; width: 17px; height: 17px; flex: none; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
     [data-state="success"]::before { content: ''; width: 7px; height: 12px; flex: none; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -46,6 +52,9 @@
     #auth-status { display: flex; align-items: center; gap: 8px; color: #4c5b52; font-size: 14px; margin: 0; overflow-wrap: anywhere; }
     #auth-status:not(:empty) { margin-bottom: 15px; }
     #profile-form h2 { margin-bottom: 15px; }
+    .session-actions { margin-top: 18px; text-align: center; }
+    .session-logout { margin-top: 9px; padding-top: 9px; border-top: 1px solid #e0e5e0; text-align: center; }
+    #auth-logout { color: #ac3340; }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -97,10 +106,18 @@
             <label for="profile-email">Correo electrónico</label>
             <input id="profile-email" type="email" autocomplete="email" readonly>
           </div>
-          <button class="submit" type="submit">Guardar nombre</button>
+          <div class="form-group">
+            <label for="profile-phone">Teléfono / WhatsApp</label>
+            <input id="profile-phone" type="tel" autocomplete="tel" maxlength="24" placeholder="Ej. 8888-8888" required>
+          </div>
+          <button class="submit" type="submit" disabled>Guardar</button>
         </form>
-        <button type="button" class="text-button" id="auth-logout" hidden>Cerrar sesión</button>
-        <button type="button" class="text-button" id="auth-verify" hidden>Ya confirmé mi correo</button>
+        <div class="session-actions" id="session-actions" hidden>
+          <button type="button" class="text-button" id="auth-verify" hidden>Reenviar correo de verificación</button>
+          <div class="session-logout">
+            <button type="button" class="text-button" id="auth-logout" hidden>Cerrar sesión</button>
+          </div>
+        </div>
       </section>
   </main>
   <script type="module" src="js/profile-auth.js"></script>

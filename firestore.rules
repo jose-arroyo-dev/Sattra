@@ -37,6 +37,7 @@ service cloud.firestore {
         && d.uid == request.auth.uid && d.email == request.auth.token.email
         && d.nombre is string && d.nombre.size() > 0 && d.nombre.size() <= 120
         && d.telefono is string && d.telefono.size() > 0 && d.telefono.size() <= 40
+        && get(/databases/$(database)/documents/perfiles/$(request.auth.uid)).data.telefono == d.telefono
         && d.servicio is string && d.servicio.size() > 0 && d.servicio.size() <= 100
         && d.estado == 'pendiente' && d.notas == '' && d.creada == request.time
         && validSlot(d) && !exists(reservation) && getAfter(reservation).data.cita == id;
@@ -45,6 +46,13 @@ service cloud.firestore {
       allow read: if admin() || (customer() && resource.data.uid == request.auth.uid);
       allow create: if admin() || newAppointment(id);
       allow update, delete: if admin();
+    }
+    match /perfiles/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['telefono'])
+        && request.resource.data.telefono is string
+        && request.resource.data.telefono.matches('[+]?[0-9]{8,15}');
     }
     match /ocupacion/{id} {
       allow read: if true;

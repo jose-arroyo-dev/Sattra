@@ -444,6 +444,7 @@
       <option>Gimnasia Pasiva</option>
       <option>Mesoterapia</option>
       <option>Faciales Premium</option>
+      <option>Sueroterapia</option>
       <option>Limpieza Facial</option>
     </select>
     <label>Fecha</label>
@@ -494,13 +495,13 @@ const SERVICIOS = [
   'Depilación Permanente','Hidrafacial Facial','Hidrafacial Corporal',
   'Láser Antiedad','Microagujas','Hollywood Peel',
   'Radiofrecuencia Tripolar','Cromoterapia','Lipolaser',
-  'Gimnasia Pasiva','Mesoterapia','Faciales Premium','Limpieza Facial'
+  'Gimnasia Pasiva','Mesoterapia','Faciales Premium','Sueroterapia','Limpieza Facial'
 ];
 
 const HORAS_DIA = [];
 for (let h = 8; h <= 20; h++) {
   HORAS_DIA.push(`${String(h).padStart(2,'0')}:00`);
-  if (h < 20) HORAS_DIA.push(`${String(h).padStart(2,'0')}:30`);
+  HORAS_DIA.push(`${String(h).padStart(2,'0')}:30`);
 }
 
 // ══════════════════════════════════════════

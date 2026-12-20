@@ -150,5 +150,62 @@
 .reservations-page .contacto .contact-grid { margin-top: 18px; gap: 18px; }
 .reservations-page .contacto .contact-item { border: 1px solid #e6e9e5; border-radius: 11px; background: #fafbf9; }
 .reservations-page .btn-submit:disabled { opacity: .55; cursor: default; }
+.reservations-page .scheduler-buttons { display: grid; gap: 12px; }
+.booking-clear { border-top: 1px solid #e0e5e0; padding-top: 5px; text-align: center; }
+.booking-clear button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #ac3340;
+  font: 650 14px system-ui, sans-serif;
+  cursor: pointer;
+}
 .reservations-page :focus-visible { outline: 2px solid #a63743; outline-offset: -2px; }
 .reservations-page [hidden] { display: none !important; }
+.service-picker { position: relative; }
+.service-trigger, .service-options button {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #fff;
+  color: #202c27;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.service-trigger { border: 1px solid #cfd7d1; border-radius: 11px; }
+.service-trigger[data-placeholder] { color: #56625c; }
+.service-trigger::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.service-trigger[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+.service-options {
+  position: absolute;
+  z-index: 5;
+  inset: calc(100% + 7px) 0 auto;
+  list-style: none;
+  max-height: min(280px, 42vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+  border: 1px solid #e0e4df;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 10px 26px #20332b26;
+}
+.service-options button { border: 0; border-radius: 9px; min-height: 44px; }
+.service-options button:hover, .service-options button:focus-visible { background: #f2f4f1; }
+.service-options button[aria-current="true"] { background: #e8f0eb; font-weight: 650; }
+.service-options button[aria-current="true"]::after { content: '✓'; color: #2e694e; }
