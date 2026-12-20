@@ -488,7 +488,7 @@
 // ══════════════════════════════════════════
 const backend = import('./js/firebase-reservations.js');
 const authSdk = import('https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js');
-const adminEmail = 'nene688090@gmail.com';
+const adminEmails = new Set(['nene688090@gmail.com', 'arbizu.ilse@gmail.com']);
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const encodeId = id => encodeURIComponent(id).replaceAll("'", "%27");
@@ -567,7 +567,7 @@ async function logout() {
 
 Promise.all([backend, authSdk]).then(([{ auth }, { onAuthStateChanged }]) => {
   onAuthStateChanged(auth, user => {
-    const allowed = user?.emailVerified && user.email === adminEmail;
+    const allowed = user?.emailVerified && adminEmails.has(user.email);
     document.getElementById('loginScreen').style.display = allowed ? 'none' : 'flex';
     document.getElementById('adminPanel').style.display = allowed ? 'block' : 'none';
     showLoginError(user && !allowed ? 'Esta cuenta no tiene acceso al panel.' : '');
