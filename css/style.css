@@ -285,13 +285,6 @@ section { padding: 90px 0; }
   cursor: not-allowed;
 }
 
-.confirm-msg {
-  display: none; margin-top: 24px; padding: 16px;
-  border: 1px solid var(--principal);
-  text-align: center; font-size: 13px;
-  color: var(--claro); letter-spacing: 1px;
-}
-
 /* CONTACTO */
 .contact-grid {
   display: grid;

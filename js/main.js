@@ -194,22 +194,14 @@ if (nextMonthBtn) {
   });
 }
 
-if (resetBtn) {
-  resetBtn.addEventListener('click', (e) => {
-    e.preventDefault();
-    document.getElementById('bookingForm').reset();
-    selectedDate = null;
-    selectedTime = null;
-    document.querySelectorAll('.calendar-day.selected').forEach(el => {
-      el.classList.remove('selected');
-    });
-    document.querySelectorAll('.time-slot.selected').forEach(el => {
-      el.classList.remove('selected');
-    });
-    document.getElementById('timeSlots').textContent = 'Selecciona un día en el calendario.';
-    renderCalendar();
-  });
+function resetBooking() {
+  form.reset();
+  selectedDate = null;
+  selectedTime = null;
+  document.getElementById('timeSlots').textContent = 'Selecciona un día en el calendario.';
+  renderCalendar();
 }
+resetBtn?.addEventListener('click', resetBooking);
 
 renderCalendar();
 
@@ -264,64 +256,69 @@ if (form) {
     const servicio = document.getElementById('servicio')?.value || '';
 
     if (!servicio || !selectedDate || !selectedTime) {
-      alert('Por favor completa todos los campos obligatorios, incluyendo la fecha y hora.');
+      showResult('Elige una fecha, una hora y un servicio.', true);
       return;
     }
 
-    // Validar que la hora no haya pasado
     const ahora = new Date();
     const hoy = formatoFecha(ahora);
-    if (selectedDate === hoy) {
-      const minutosAhora = ahora.getHours() * 60 + ahora.getMinutes();
-      if (horaEnMinutos(selectedTime) <= minutosAhora) {
-        alert('Esa hora ya pasó. Por favor selecciona otra hora.');
-        return;
-      }
-    }
-
-    // Validar fecha pasada
-    const selectedDateObj = new Date(selectedDate + 'T00:00:00');
-    const hoyObj = new Date(hoy + 'T00:00:00');
-    if (selectedDateObj < hoyObj) {
-      alert('Por favor selecciona una fecha válida.');
+    if (selectedDate < hoy || (selectedDate === hoy && horaEnMinutos(selectedTime) <= ahora.getHours() * 60 + ahora.getMinutes())) {
+      showResult('Esa hora ya pasó. Elige otra fecha u hora.', true);
+      await cargarHorasDisponibles();
       return;
     }
 
-    if (btnSubmit) {
-      btnSubmit.textContent = 'Enviando...';
-      btnSubmit.disabled = true;
-      btnSubmit.dataset.sending = 'true';
-    }
-
+    const fecha = selectedDate;
+    const hora = selectedTime;
+    btnSubmit.dataset.sending = 'true';
+    btnSubmit.dataset.state = 'loading';
+    btnSubmit.setAttribute('aria-busy', 'true');
+    btnSubmit.textContent = 'Agendando…';
+    btnSubmit.disabled = true;
+    confirmMsg.textContent = '';
+    form.inert = true;
     try {
-      await createAppointment({ servicio, fecha: selectedDate, hora: selectedTime });
-        if (confirmMsg) {
-          confirmMsg.style.display = 'block';
-          confirmMsg.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          setTimeout(() => { confirmMsg.style.display = 'none'; }, 8000);
-        }
-        form.reset();
-        selectedDate = null;
-        selectedTime = null;
-        document.querySelectorAll('.calendar-day.selected').forEach(el => {
-          el.classList.remove('selected');
-        });
-        document.querySelectorAll('.time-slot.selected').forEach(el => {
-          el.classList.remove('selected');
-        });
-        document.getElementById('timeSlots').textContent = 'Selecciona un día en el calendario.';
-        currentDate = new Date();
-        renderCalendar();
+      await createAppointment({ servicio, fecha, hora });
+      currentDate = new Date();
+      resetBooking();
+      showResult('Recibimos tu solicitud para ' + servicio + ' el ' + fecha.split('-').reverse().join('/') + ' a las ' + hora + '. Te contactaremos para confirmar.', false);
     } catch (err) {
-      console.error(err);
-      alert(err.message || 'No se pudo guardar la cita.');
-      await cargarHorasDisponibles();
+      showResult(err.code ? 'No pudimos agendar tu cita. Inténtalo de nuevo.' : err.message, true);
+      cargarHorasDisponibles();
     } finally {
-      if (btnSubmit) {
-        btnSubmit.textContent = 'Agendar cita';
-        delete btnSubmit.dataset.sending;
-        btnSubmit.disabled = false;
-      }
+      form.inert = false;
+      delete btnSubmit.dataset.sending;
+      btnSubmit.removeAttribute('aria-busy');
+      btnSubmit.disabled = false;
     }
+  });
+
+  let feedbackTimer;
+  function clearResult() {
+    if (btnSubmit.dataset.sending) return;
+    clearTimeout(feedbackTimer);
+    delete btnSubmit.dataset.state;
+    btnSubmit.textContent = 'Agendar cita';
+    confirmMsg.textContent = '';
+  }
+  function showResult(message, failed) {
+    clearTimeout(feedbackTimer);
+    btnSubmit.dataset.state = failed ? 'error' : 'success';
+    btnSubmit.textContent = failed ? 'Revisa los datos' : '¡Listo!';
+    confirmMsg.classList.toggle('error', failed);
+    confirmMsg.textContent = message;
+    confirmMsg.scrollIntoView({ block: 'nearest' });
+    feedbackTimer = setTimeout(() => {
+      delete btnSubmit.dataset.state;
+      btnSubmit.textContent = 'Agendar cita';
+    }, 1800);
+  }
+  form.addEventListener('reset', clearResult);
+  document.getElementById('servicio').addEventListener('invalid', () => {
+    showResult('Selecciona el servicio que quieres reservar.', true);
+  });
+  form.addEventListener('change', clearResult);
+  form.addEventListener('click', event => {
+    if (event.target.closest('.calendar-day, .time-slot')) clearResult();
   });
 }

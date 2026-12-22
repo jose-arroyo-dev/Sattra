@@ -1,953 +1,183 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="utf-8">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48" type="image/x-icon">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SÄTTRA · Panel de Administración</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --dorado: #569F96;
-      --dorado-claro: #A1C9C4;
-      --dorado-oscuro: #3D7870;
-      --negro: #1A1A1A;
-      --negro2: #242424;
-      --blanco: #FFFFFF;
-      --gris: #888;
-      --borde: rgba(86,159,150,0.2);
-      --rojo: #c0392b;
-      --verde: #27ae60;
-    }
-
-    body { font-family: 'Montserrat', sans-serif; background: var(--negro); color: var(--blanco); min-height: 100vh; }
-
-    /* ── LOGIN ── */
-    #loginScreen {
-      min-height: 100vh; display: flex;
-      align-items: center; justify-content: center;
-    }
-    .login-box {
-      background: var(--negro2); border: 1px solid var(--borde);
-      padding: 52px 44px; width: 100%; max-width: 380px; text-align: center;
-    }
-    .login-logo {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 36px; letter-spacing: 8px; color: var(--dorado);
-      margin-bottom: 4px;
-    }
-    .login-sub { font-size: 9px; letter-spacing: 3px; color: var(--gris); text-transform: uppercase; margin-bottom: 36px; }
-    .login-divider { width: 40px; height: 1px; background: var(--borde); margin: 0 auto 32px; }
-    .login-box label { display: block; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--dorado); margin-bottom: 8px; text-align: left; }
-    .btn-login {
-      width: 100%; padding: 14px; background: var(--dorado);
-      color: var(--negro); border: none; cursor: pointer;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
-      transition: background 0.3s;
-    }
-    .btn-login:hover { background: var(--dorado-claro); }
-    .login-error { color: #e74c3c; font-size: 11px; margin-top: 12px; display: none; letter-spacing: 1px; }
-
-    /* ── PANEL ── */
-    #adminPanel { display: none; }
-    .admin-header {
-      background: var(--negro2); border-bottom: 1px solid var(--borde);
-      padding: 16px 32px; display: flex;
-      align-items: center; justify-content: space-between;
-      position: sticky; top: 0; z-index: 100;
-    }
-    .admin-header-logo { font-family: 'Cormorant Garamond', serif; font-size: 22px; letter-spacing: 5px; color: var(--dorado); }
-    .admin-header-right { display: flex; align-items: center; gap: 16px; }
-    .admin-header-right span { font-size: 10px; letter-spacing: 1px; color: var(--gris); }
-    .btn-logout {
-      padding: 8px 20px; border: 1px solid var(--borde);
-      background: none; color: var(--dorado); cursor: pointer;
-      font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
-      transition: all 0.3s;
-    }
-    .btn-logout:hover { background: var(--dorado); color: var(--negro); }
-
-    .admin-body { display: flex; min-height: calc(100vh - 58px); }
-
-    /* SIDEBAR */
-    .sidebar {
-      width: 220px; background: var(--negro2);
-      border-right: 1px solid var(--borde);
-      padding: 24px 0; flex-shrink: 0;
-    }
-    .sidebar-item {
-      display: block; padding: 13px 28px;
-      font-size: 10px; letter-spacing: 2px;
-      text-transform: uppercase; color: rgba(255,255,255,0.5);
-      cursor: pointer; border-left: 2px solid transparent;
-      transition: all 0.2s; text-decoration: none;
-    }
-    .sidebar-item:hover, .sidebar-item.active {
-      color: var(--dorado); border-left-color: var(--dorado);
-      background: rgba(86,159,150,0.05);
-    }
-    .sidebar-section {
-      font-size: 8px; letter-spacing: 3px; color: var(--gris);
-      padding: 20px 28px 8px; text-transform: uppercase;
-    }
-
-    /* CONTENT */
-    .admin-content { flex: 1; padding: 32px; overflow-y: auto; }
-    .tab-content { display: none; }
-    .tab-content.active { display: block; }
-
-    /* STATS */
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 32px; }
-    .stat-card {
-      background: var(--negro2); border: 1px solid var(--borde);
-      padding: 24px 20px; text-align: center;
-    }
-    .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 300; color: var(--dorado); line-height: 1; }
-    .stat-label { font-size: 9px; letter-spacing: 2px; color: var(--gris); text-transform: uppercase; margin-top: 6px; }
-
-    /* TABLA CITAS */
-    .section-heading {
-      font-size: 10px; letter-spacing: 3px; color: var(--dorado);
-      text-transform: uppercase; margin-bottom: 16px;
-      padding-bottom: 12px; border-bottom: 1px solid var(--borde);
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .filter-bar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-    .filter-bar input, .filter-bar select {
-      padding: 8px 12px; background: var(--negro2);
-      border: 1px solid var(--borde); color: var(--blanco);
-      font-size: 11px; font-family: 'Montserrat', sans-serif;
-    }
-    .filter-bar input:focus, .filter-bar select:focus { outline: none; border-color: var(--dorado); }
-    .filter-bar select option { background: var(--negro); }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th {
-      text-align: left; font-size: 9px; letter-spacing: 2px;
-      text-transform: uppercase; color: var(--dorado);
-      padding: 10px 14px; border-bottom: 1px solid var(--borde);
-    }
-    td { padding: 12px 14px; border-bottom: 1px solid rgba(86,159,150,0.08); color: rgba(255,255,255,0.8); vertical-align: middle; }
-    tr:hover td { background: rgba(86,159,150,0.04); }
-    .badge {
-      display: inline-block; padding: 3px 10px;
-      font-size: 9px; letter-spacing: 1px; text-transform: uppercase;
-      border-radius: 2px;
-    }
-    .badge-confirmada { background: rgba(39,174,96,0.15); color: #2ecc71; border: 1px solid rgba(39,174,96,0.3); }
-    .badge-pendiente  { background: rgba(86,159,150,0.15); color: var(--dorado); border: 1px solid var(--borde); }
-    .badge-cancelada  { background: rgba(192,57,43,0.15); color: #e74c3c; border: 1px solid rgba(192,57,43,0.3); }
-
-    .btn-icon {
-      background: none; border: 1px solid var(--borde); color: var(--dorado);
-      padding: 5px 10px; cursor: pointer; font-size: 11px;
-      margin-right: 4px; transition: all 0.2s;
-    }
-    .btn-icon:hover { background: var(--dorado); color: var(--negro); }
-    .btn-icon.danger { border-color: rgba(192,57,43,0.4); color: #e74c3c; }
-    .btn-icon.danger:hover { background: #c0392b; color: #fff; border-color: #c0392b; }
-
-    /* ── WHATSAPP BUTTON ── */
-    .btn-icon.whatsapp { border-color: rgba(37,211,102,0.4); color: #25d366; }
-    .btn-icon.whatsapp:hover { background: #25d366; color: #fff; border-color: #25d366; }
-
-    .empty-state { text-align: center; padding: 48px; color: var(--gris); font-size: 12px; letter-spacing: 1px; }
-
-    /* MODAL */
-    .modal-overlay {
-      display: none; position: fixed; inset: 0;
-      background: rgba(0,0,0,0.75); z-index: 500;
-      align-items: center; justify-content: center;
-    }
-    .modal-overlay.open { display: flex; }
-    .modal {
-      background: var(--negro2); border: 1px solid var(--borde);
-      width: 100%; max-width: 480px; padding: 36px;
-    }
-    .modal-title { font-size: 11px; letter-spacing: 3px; color: var(--dorado); text-transform: uppercase; margin-bottom: 24px; }
-    .modal label { display: block; font-size: 9px; letter-spacing: 2px; color: var(--gris); text-transform: uppercase; margin-bottom: 6px; margin-top: 14px; }
-    .modal input, .modal select, .modal textarea {
-      width: 100%; padding: 10px 14px; background: rgba(255,255,255,0.05);
-      border: 1px solid var(--borde); color: var(--blanco);
-      font-family: 'Montserrat', sans-serif; font-size: 13px;
-    }
-    .modal input:focus, .modal select:focus, .modal textarea:focus { outline: none; border-color: var(--dorado); }
-    .modal select option { background: var(--negro); }
-    .modal-buttons { display: flex; gap: 12px; margin-top: 24px; }
-    .btn-modal-save {
-      flex: 1; padding: 12px; background: var(--dorado);
-      color: var(--negro); border: none; cursor: pointer;
-      font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
-      font-family: 'Montserrat', sans-serif;
-    }
-    .btn-modal-cancel {
-      flex: 1; padding: 12px; background: none;
-      border: 1px solid var(--borde); color: var(--gris); cursor: pointer;
-      font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
-      font-family: 'Montserrat', sans-serif;
-    }
-
-    /* BLOQUEOS */
-    .block-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-    .block-card { background: var(--negro2); border: 1px solid var(--borde); padding: 24px; }
-    .block-card h3 { font-size: 10px; letter-spacing: 2px; color: var(--dorado); text-transform: uppercase; margin-bottom: 18px; }
-    .block-card label { display: block; font-size: 9px; letter-spacing: 1px; color: var(--gris); text-transform: uppercase; margin-bottom: 6px; margin-top: 12px; }
-    .block-card input, .block-card select {
-      width: 100%; padding: 10px 14px; background: rgba(255,255,255,0.05);
-      border: 1px solid var(--borde); color: var(--blanco);
-      font-family: 'Montserrat', sans-serif; font-size: 13px; margin-bottom: 4px;
-    }
-    .block-card input:focus, .block-card select:focus { outline: none; border-color: var(--dorado); }
-    .block-card select option { background: var(--negro); }
-    .btn-block {
-      width: 100%; padding: 11px; background: var(--dorado);
-      color: var(--negro); border: none; cursor: pointer;
-      font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
-      font-family: 'Montserrat', sans-serif; margin-top: 16px;
-    }
-    .blocked-list { margin-top: 16px; }
-    .blocked-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 12px; background: rgba(86,159,150,0.05);
-      border: 1px solid var(--borde); margin-bottom: 6px; font-size: 11px;
-    }
-    .blocked-item span { color: rgba(255,255,255,0.7); }
-    .btn-remove-block { background: none; border: none; color: #e74c3c; cursor: pointer; font-size: 14px; }
-
-    /* CONFIGURACIÓN */
-    .config-card { background: var(--negro2); border: 1px solid var(--borde); padding: 28px; margin-bottom: 20px; }
-    .config-card h3 { font-size: 10px; letter-spacing: 2px; color: var(--dorado); text-transform: uppercase; margin-bottom: 18px; }
-    .config-card label { display: block; font-size: 9px; letter-spacing: 1px; color: var(--gris); text-transform: uppercase; margin-bottom: 6px; margin-top: 14px; }
-    .config-card input, .config-card select {
-      width: 100%; padding: 10px 14px; background: rgba(255,255,255,0.05);
-      border: 1px solid var(--borde); color: var(--blanco);
-      font-family: 'Montserrat', sans-serif; font-size: 13px;
-    }
-    .config-card input:focus { outline: none; border-color: var(--dorado); }
-    .btn-save-config {
-      padding: 11px 28px; background: var(--dorado);
-      color: var(--negro); border: none; cursor: pointer;
-      font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
-      font-family: 'Montserrat', sans-serif; margin-top: 16px;
-    }
-    .success-toast {
-      position: fixed; bottom: 24px; right: 24px;
-      background: var(--negro2); border: 1px solid var(--dorado);
-      color: var(--dorado); padding: 14px 24px;
-      font-size: 11px; letter-spacing: 1px; z-index: 9999;
-      display: none;
-    }
-
-    @media (max-width: 768px) {
-      .admin-body { flex-direction: column; }
-      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--borde); display: flex; overflow-x: auto; padding: 0; }
-      .sidebar-section { display: none; }
-      .sidebar-item { white-space: nowrap; border-left: none; border-bottom: 2px solid transparent; padding: 14px 20px; }
-      .sidebar-item.active { border-bottom-color: var(--dorado); border-left: none; }
-      .block-grid { grid-template-columns: 1fr; }
-    }
-  </style>
+  <meta name="theme-color" content="#f5f5f0">
+  <title>Administración | Sáttra</title>
+  <link rel="stylesheet" href="css/controls.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <script type="module" src="js/admin.js"></script>
 </head>
 <body>
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="tune" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h10m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+    <symbol id="exit" viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></symbol>
+    <symbol id="find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="export" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15m-9 4v7m4-7v7"/></symbol>
+    <symbol id="pencil" viewBox="0 0 24 24"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></symbol>
+    <symbol id="chat" viewBox="0 0 24 24"><path d="M4 16a9 9 0 1 1 4 4l-5 1zM8 10h8m-8 4h5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M20 12H4m6-6-6 6 6 6"/></symbol>
+  </svg>
 
-<!-- ═══════════════ LOGIN ═══════════════ -->
-<div id="loginScreen">
-  <div class="login-box">
-    <div class="login-logo">SÄTTRA</div>
-    <p class="login-sub">Panel de Administración</p>
-    <div class="login-divider"></div>
-    <button class="btn-login" onclick="checkLogin()">Continuar con Google</button>
-    <p class="login-error" id="loginError" role="status"></p>
-    <p style="font-size:10px;color:rgba(255,255,255,0.15);margin-top:24px;letter-spacing:1px;">
-      <a href="index.html" style="color:inherit;text-decoration:none;">← Volver al sitio</a>
-    </p>
-  </div>
-</div>
-
-<!-- ═══════════════ PANEL ═══════════════ -->
-<div id="adminPanel">
-
-  <div class="admin-header">
-    <div class="admin-header-logo">SÄTTRA</div>
-    <div class="admin-header-right">
-      <span>Panel de Administración</span>
-      <button class="btn-logout" onclick="logout()">Salir</button>
-    </div>
-  </div>
-
-  <div class="admin-body">
-
-    <!-- SIDEBAR -->
-    <nav class="sidebar">
-      <div class="sidebar-section">Gestión</div>
-      <a class="sidebar-item active" onclick="showTab('citas', event)">📋 Citas</a>
-      <a class="sidebar-item" onclick="showTab('bloqueos', event)">🔒 Bloqueos</a>
-      <div class="sidebar-section">Sistema</div>
-      <a class="sidebar-item" onclick="showTab('config', event)">⚙ Configuración</a>
-      <a href="index.html" class="sidebar-item">← Sitio web</a>
-    </nav>
-
-    <!-- CONTENIDO -->
-    <div class="admin-content">
-
-      <!-- TAB: CITAS -->
-      <div class="tab-content active" id="tab-citas">
-
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-num" id="statTotal">0</div>
-            <div class="stat-label">Total de citas</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-num" id="statHoy">0</div>
-            <div class="stat-label">Citas hoy</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-num" id="statSemana">0</div>
-            <div class="stat-label">Esta semana</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-num" id="statPendientes">0</div>
-            <div class="stat-label">Pendientes</div>
-          </div>
-        </div>
-
-        <div class="section-heading">
-          <span>Listado de Citas</span>
-          <button class="btn-icon" onclick="exportarCSV()">⬇ Exportar CSV</button>
-        </div>
-
-        <div class="filter-bar">
-          <input type="search" id="filterNombre" placeholder="Nombre, correo o teléfono" aria-label="Buscar citas" oninput="renderCitas(false)" />
-          <input type="date" id="filterFecha" onchange="renderCitas()" />
-          <select id="filterEstado" onchange="renderCitas()">
-            <option value="">Todos los estados</option>
-            <option value="pendiente">Pendiente</option>
-            <option value="confirmada">Confirmada</option>
-            <option value="cancelada">Cancelada</option>
-          </select>
-          <select id="filterServicio" onchange="renderCitas()">
-            <option value="">Todos los servicios</option>
-          </select>
-        </div>
-
-        <div style="overflow-x:auto;">
-          <table id="tablaCitas">
-            <thead>
-              <tr>
-                <th>Nombre</th>
-                <th>Correo</th>
-                <th>Teléfono</th>
-                <th>Servicio</th>
-                <th>Fecha</th>
-                <th>Hora</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="citasBody"></tbody>
-          </table>
-        </div>
-        <div class="empty-state" id="emptyState" style="display:none;">No hay citas que coincidan con los filtros.</div>
+  <main id="loginScreen">
+    <section class="welcome">
+      <div class="cover">
+        <img src="img/recorrido/2-600.webp" alt="" fetchpriority="high">
+        <span class="brand">Sáttra</span>
       </div>
-
-      <!-- TAB: BLOQUEOS -->
-      <div class="tab-content" id="tab-bloqueos">
-        <div class="section-heading"><span>Bloqueos de Calendario</span></div>
-        <div class="block-grid">
-
-          <div class="block-card">
-            <h3>🗓 Bloquear Día Completo</h3>
-            <label>Fecha a bloquear</label>
-            <input type="date" id="bloquearDia" />
-            <label>Motivo (opcional)</label>
-            <input type="text" id="motivoDia" placeholder="Vacaciones, feriado..." />
-            <button class="btn-block" onclick="bloquearDia()">Bloquear Día</button>
-            <div class="blocked-list" id="listaDias"></div>
-          </div>
-
-          <div class="block-card">
-            <h3>🕐 Bloquear Hora Específica</h3>
-            <label>Fecha</label>
-            <input type="date" id="bloquearFechaHora" />
-            <label>Hora de inicio</label>
-            <select id="bloquearHoraInicio">
-              <option value="">Selecciona...</option>
-            </select>
-            <label>Hora de fin</label>
-            <select id="bloquearHoraFin">
-              <option value="">Selecciona...</option>
-            </select>
-            <label>Motivo (opcional)</label>
-            <input type="text" id="motivoHora" placeholder="Reunión, mantenimiento..." />
-            <button class="btn-block" onclick="bloquearHora()">Bloquear Horario</button>
-            <div class="blocked-list" id="listaHoras"></div>
-          </div>
-
-        </div>
+      <div class="sign-in">
+        <img class="seal" src="img/logo-sattra.webp" width="64" height="64" alt="">
+        <h1>Administración</h1>
+        <p>Ingresa con tu cuenta autorizada para gestionar las citas y los horarios.</p>
+        <button class="primary feedback" id="login" disabled data-state="loading">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="google"><path fill="#4285f4" d="M21.6 12.2c0-.7-.1-1.3-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.3c1.9-1.7 2.9-4.2 2.9-7.3Z"/><path fill="#34a853" d="M12 22c2.7 0 5-.9 6.7-2.5L15.4 17c-.9.6-2 1-3.4 1a6 6 0 0 1-5.6-4.1H3v2.6A10 10 0 0 0 12 22Z"/><path fill="#fbbc05" d="M6.4 13.9a6 6 0 0 1 0-3.8V7.5H3a10 10 0 0 0 0 9Z"/><path fill="#ea4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.8-2.8A9.6 9.6 0 0 0 12 2a10 10 0 0 0-9 5.5l3.4 2.6A6 6 0 0 1 12 6Z"/></svg>
+          <span>Comprobando acceso…</span>
+        </button>
+        <p class="error" id="loginError" role="alert"></p>
+        <a class="return" href="https://sattra.vercel.app/"><svg aria-hidden="true"><use href="#arrow"/></svg>Volver al sitio</a>
       </div>
+    </section>
+  </main>
 
-      <!-- TAB: CONFIGURACIÓN -->
-      <div class="tab-content" id="tab-config">
-        <div class="section-heading"><span>Configuración del Sistema</span></div>
-        <div class="config-card">
-          <h3>Importar citas y bloqueos anteriores</h3>
-          <label for="legacy-file">Archivo JSON de respaldo</label>
-          <input type="file" id="legacy-file" accept=".json,application/json">
-          <button class="btn-save-config" id="import-legacy" type="button" onclick="importarReservas()">Importar a Firebase</button>
-          <pre id="legacy-result" role="status" style="white-space:pre-wrap"></pre>
-        </div>
-
-
-        <div class="config-card">
-          <h3>📅 Días Laborales</h3>
-          <p style="font-size:11px;color:var(--gris);margin-bottom:16px;">Selecciona los días en que el negocio atiende.</p>
-          <div id="diasLaborales" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
-          <button class="btn-save-config" onclick="guardarDias()">Guardar días</button>
-        </div>
-
-        <div class="config-card">
-          <h3>⏰ Horario de Atención</h3>
-          <label>Hora de apertura</label>
-          <select id="configApertura"></select>
-          <label>Hora de cierre (última cita)</label>
-          <select id="configCierre"></select>
-          <button class="btn-save-config" onclick="guardarHorario()">Guardar horario</button>
-        </div>
-
+  <div id="adminPanel" hidden>
+    <header>
+      <div class="toolbar wrap">
+        <a class="brand" href="https://sattra.vercel.app/" aria-label="Ir al sitio de Sáttra"><img src="img/logo-sattra.webp" alt="" width="36" height="36">Sáttra</a>
+        <nav aria-label="Administración" class="switch">
+          <button data-view="agenda" aria-current="page"><svg aria-hidden="true"><use href="#calendar"/></svg>Agenda</button>
+          <button data-view="blocks"><svg aria-hidden="true"><use href="#clock"/></svg>Bloqueos</button>
+          <button data-view="settings"><svg aria-hidden="true"><use href="#tune"/></svg>Ajustes</button>
+        </nav>
+        <button id="logout" class="plain feedback"><svg aria-hidden="true"><use href="#exit"/></svg><span>Salir</span></button>
       </div>
+    </header>
+    <main class="wrap content">
+      <section id="agenda" class="view" aria-labelledby="agendaTitle">
+        <div class="heading">
+          <div><h1 id="agendaTitle">Agenda</h1><p id="today"></p></div>
+          <button id="download" class="secondary" disabled><svg aria-hidden="true"><use href="#export"/></svg>Exportar CSV</button>
+        </div>
+        <div class="switch ranges" role="group" aria-label="Ver citas">
+          <button data-range="all" aria-pressed="true">Todas <span>–</span></button>
+          <button data-range="today" aria-pressed="false">Hoy <span>–</span></button>
+          <button data-range="week" aria-pressed="false">Semana <span>–</span></button>
+          <button data-range="pending" aria-pressed="false">Pendientes <span>–</span></button>
+        </div>
+        <form id="filters">
+          <div class="search">
+            <label><svg aria-hidden="true"><use href="#find"/></svg><input type="search" id="query" placeholder="Nombre, correo o teléfono" aria-label="Buscar citas"></label>
+            <button type="button" class="secondary" id="showFilters" aria-expanded="false" aria-controls="filterOptions"><svg aria-hidden="true"><use href="#tune"/></svg>Filtros</button>
+          </div>
+          <div id="filterOptions" hidden>
+            <label>Fecha<input type="date" id="dateFilter"></label>
+            <label>Estado<select id="stateFilter"><option value="">Todos</option><option value="pendiente">Pendiente</option><option value="confirmada">Confirmada</option><option value="cancelada">Cancelada</option></select></label>
+            <label>Servicio<select id="serviceFilter"><option value="">Todos</option></select></label>
+            <button type="reset" class="plain">Limpiar filtros</button>
+          </div>
+        </form>
+        <div id="appointments"></div>
+      </section>
 
-    </div><!-- /admin-content -->
-  </div><!-- /admin-body -->
-</div><!-- /adminPanel -->
+      <section id="blocks" class="view" hidden aria-labelledby="blocksTitle">
+        <div class="heading"><div><h1 id="blocksTitle">Bloqueos</h1><p>Define cuándo dejar de recibir reservas.</p></div></div>
+        <div class="columns">
+          <form id="blockForm" class="card stack" novalidate>
+            <h2>Nuevo bloqueo</h2>
+            <div class="switch" role="group" aria-label="Tipo de bloqueo">
+              <button type="button" data-block="dia" aria-pressed="true">Día completo</button>
+              <button type="button" data-block="hora" aria-pressed="false">Por horas</button>
+            </div>
+            <label>Fecha<input type="date" name="fecha" required></label>
+            <div class="pair" id="interval" hidden>
+              <label>Desde<select name="ini"></select></label>
+              <label>Hasta<select name="fin"></select></label>
+            </div>
+            <label>Motivo (opcional)<input name="motivo" placeholder="Ej. Vacaciones" maxlength="200"></label>
+            <p id="impact" role="status"></p>
+            <p class="error" role="alert"></p>
+            <button class="primary feedback" disabled>Bloquear día</button>
+          </form>
+          <div class="card stack"><h2>Bloqueos registrados</h2><div id="blockedList"></div></div>
+        </div>
+      </section>
 
-<!-- MODAL EDITAR CITA -->
-<div class="modal-overlay" id="modalEditar">
-  <div class="modal">
-    <div class="modal-title">Editar / Reprogramar Cita</div>
-    <input type="hidden" id="editId" />
-    <label>Nombre</label>
-    <input type="text" id="editNombre" />
-    <label>Teléfono</label>
-    <input type="text" id="editTel" />
-    <label>Servicio</label>
-    <select id="editServicio">
-      <option>Depilación Permanente</option>
-      <option>Hidrafacial Facial</option>
-      <option>Hidrafacial Corporal</option>
-      <option>Láser Antiedad</option>
-      <option>Microagujas</option>
-      <option>Hollywood Peel</option>
-      <option>Radiofrecuencia Tripolar</option>
-      <option>Cromoterapia</option>
-      <option>Lipolaser</option>
-      <option>Gimnasia Pasiva</option>
-      <option>Mesoterapia</option>
-      <option>Faciales Premium</option>
-      <option>Sueroterapia</option>
-      <option>Limpieza Facial</option>
-    </select>
-    <label>Fecha</label>
-    <input type="date" id="editFecha" />
-    <label>Hora</label>
-    <select id="editHora"></select>
-    <label>Estado</label>
-    <select id="editEstado">
-      <option value="pendiente">Pendiente</option>
-      <option value="confirmada">Confirmada</option>
-      <option value="cancelada">Cancelada</option>
-    </select>
-    <label>Notas</label>
-    <textarea id="editNotas" rows="2"></textarea>
-    <div class="modal-buttons">
-      <button class="btn-modal-save" onclick="guardarEdicion()">Guardar cambios</button>
-      <button class="btn-modal-cancel" onclick="cerrarModal()">Cancelar</button>
-    </div>
+      <section id="settings" class="view" hidden aria-labelledby="settingsTitle">
+        <div class="heading"><div><h1 id="settingsTitle">Ajustes</h1><p id="account"></p></div></div>
+        <div class="columns">
+          <form class="card stack" id="schedule" novalidate>
+            <h2>Horario de atención</h2>
+            <fieldset>
+              <legend>Días de atención</legend>
+              <div id="weekdays"></div>
+            </fieldset>
+            <div class="pair">
+              <label>Apertura<select name="apertura"></select></label>
+              <label>Cierre<select name="cierre"></select></label>
+            </div>
+            <p id="lastTime"></p>
+            <p class="error" role="alert"></p>
+            <button class="primary feedback" disabled>Guardar horario</button>
+          </form>
+          <form class="card stack" id="backup" novalidate>
+            <h2>Importar respaldo</h2>
+            <p>Agrega las citas y los bloqueos de un archivo JSON. Se omitirán los registros ya importados.</p>
+            <label>Archivo JSON<input type="file" accept=".json,application/json" name="file" required></label>
+            <p id="importResult" role="status"></p>
+            <p class="error" role="alert"></p>
+            <button class="secondary feedback">Importar respaldo</button>
+          </form>
+        </div>
+      </section>
+    </main>
+    <p id="notice" role="status" hidden></p>
   </div>
-</div>
-
-<!-- MODAL CONFIRMAR BORRAR -->
-<div class="modal-overlay" id="modalBorrar">
-  <div class="modal" style="max-width:360px;text-align:center;">
-    <div class="modal-title">Confirmar eliminación</div>
-    <p style="font-size:13px;color:rgba(255,255,255,0.6);margin-bottom:24px;">¿Seguro que deseas eliminar esta cita? Esta acción no se puede deshacer.</p>
-    <div class="modal-buttons">
-      <button class="btn-modal-save" style="background:#c0392b;" onclick="confirmarBorrar()">Eliminar</button>
-      <button class="btn-modal-cancel" onclick="cerrarModal()">Cancelar</button>
-    </div>
-  </div>
-</div>
-
-<div class="success-toast" id="toast"></div>
-
-<script>
-// ══════════════════════════════════════════
-//  CONFIGURACIÓN
-// ══════════════════════════════════════════
-const backend = import('./js/firebase-reservations.js');
-const authSdk = import('https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js');
-const adminEmails = new Set(['nene688090@gmail.com', 'arbizu.ilse@gmail.com']);
-const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char =>
-  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-const encodeId = id => encodeURIComponent(id).replaceAll("'", "%27");
-
-const SERVICIOS = [
-  'Depilación Permanente','Hidrafacial Facial','Hidrafacial Corporal',
-  'Láser Antiedad','Microagujas','Hollywood Peel',
-  'Radiofrecuencia Tripolar','Cromoterapia','Lipolaser',
-  'Gimnasia Pasiva','Mesoterapia','Faciales Premium','Sueroterapia','Limpieza Facial'
-];
-
-const HORAS_DIA = [];
-for (let h = 8; h <= 20; h++) {
-  HORAS_DIA.push(`${String(h).padStart(2,'0')}:00`);
-  HORAS_DIA.push(`${String(h).padStart(2,'0')}:30`);
-}
-
-// ══════════════════════════════════════════
-//  CITAS Y ACCESO CON FIREBASE
-// ══════════════════════════════════════════
-const getCitasAPI = async () => (await backend).listAppointments();
-
-async function importarReservas() {
-  const file = document.getElementById('legacy-file').files[0];
-  const status = document.getElementById('legacy-result');
-  const button = document.getElementById('import-legacy');
-  if (!file) { status.textContent = 'Selecciona el respaldo JSON.'; return; }
-  button.disabled = true;
-  status.textContent = 'Importando…';
-  try {
-    const result = await (await backend).importLegacyBookings(JSON.parse(await file.text()));
-    status.textContent = [
-      'Citas importadas: ' + result.citas,
-      'Bloqueos importados: ' + result.bloqueos,
-      ...result.errores
-    ].join('\n');
-    await Promise.all([renderCitas(), renderBloqueos()]);
-  } catch (error) {
-    status.textContent = error.message;
-  } finally {
-    button.disabled = false;
-  }
-}
-
-async function actualizarCitaAPI({ id, ...cita }) {
-  try {
-    await (await backend).updateAppointment(id, cita);
-    return { ok: true };
-  } catch (error) { return { ok: false, mensaje: error.message }; }
-}
-
-async function borrarCitaAPI(id) {
-  try {
-    await (await backend).removeAppointment(id);
-    return { ok: true };
-  } catch (error) { return { ok: false, mensaje: error.message }; }
-}
-
-function showLoginError(message) {
-  const el = document.getElementById('loginError');
-  el.textContent = message;
-  el.style.display = message ? 'block' : 'none';
-}
-
-async function checkLogin() {
-  try {
-    const [{ auth }, { GoogleAuthProvider, signInWithPopup }] = await Promise.all([backend, authSdk]);
-    await signInWithPopup(auth, new GoogleAuthProvider());
-  } catch { showLoginError('No se pudo iniciar sesión con Google.'); }
-}
-
-async function logout() {
-  const [{ auth }, { signOut }] = await Promise.all([backend, authSdk]);
-  await signOut(auth);
-}
-
-Promise.all([backend, authSdk]).then(([{ auth }, { onAuthStateChanged }]) => {
-  onAuthStateChanged(auth, user => {
-    const allowed = user?.emailVerified && adminEmails.has(user.email);
-    document.getElementById('loginScreen').style.display = allowed ? 'none' : 'flex';
-    document.getElementById('adminPanel').style.display = allowed ? 'block' : 'none';
-    showLoginError(user && !allowed ? 'Esta cuenta no tiene acceso al panel.' : '');
-    if (allowed) initPanel();
-    else citasEnMemoria = [];
-  });
-}).catch(() => showLoginError('No se pudo conectar con Firebase.'));
-
-function initPanel() {
-  rellenarHorasSelects();
-  rellenarFiltroServicios();
-  renderCitas();
-  renderBloqueos();
-  initConfig();
-}
-
-function rellenarHorasSelects() {
-  ['bloquearHoraInicio','bloquearHoraFin','editHora','configApertura','configCierre'].forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.innerHTML = '<option value="">Selecciona...</option>';
-    HORAS_DIA.forEach(h => {
-      const o = document.createElement('option');
-      o.value = h; o.textContent = h;
-      el.appendChild(o);
-    });
-  });
-}
-
-function rellenarFiltroServicios() {
-  const sel = document.getElementById('filterServicio');
-  SERVICIOS.forEach(s => {
-    const o = document.createElement('option');
-    o.value = s; o.textContent = s;
-    sel.appendChild(o);
-  });
-}
-
-// ══════════════════════════════════════════
-//  TABS
-// ══════════════════════════════════════════
-function showTab(name, e) {
-  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
-  document.getElementById('tab-' + name).classList.add('active');
-  if (e && e.currentTarget) e.currentTarget.classList.add('active');
-}
-
-// ══════════════════════════════════════════
-//  RENDER CITAS
-// ══════════════════════════════════════════
-let citasEnMemoria = [];
-
-async function renderCitas(refresh = true) {
-  if (refresh) {
-    document.getElementById('citasBody').innerHTML =
-      '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--gris);">Cargando citas...</td></tr>';
-
-    try { citasEnMemoria = await getCitasAPI(); }
-    catch {
-      document.getElementById('citasBody').innerHTML = '';
-      toast('No se pudieron cargar las citas desde Firebase');
-      return;
-    }
-  }
-
-  let citas = [...citasEnMemoria];
-
-  const fn = document.getElementById('filterNombre').value.trim().toLowerCase();
-  const ff = document.getElementById('filterFecha').value;
-  const fe = document.getElementById('filterEstado').value;
-  const fs = document.getElementById('filterServicio').value;
-
-  if (fn) citas = citas.filter(c =>
-    [c.nombre, c.email, c.telefono].some(value => String(value ?? '').toLowerCase().includes(fn)));
-  if (ff) citas = citas.filter(c => c.fecha === ff);
-  if (fe) citas = citas.filter(c => c.estado === fe);
-  if (fs) citas = citas.filter(c => c.servicio === fs);
-
-  citas.sort((a,b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
-
-  const body = document.getElementById('citasBody');
-  body.innerHTML = '';
-
-  if (citas.length === 0) {
-    document.getElementById('emptyState').style.display = 'block';
-    document.getElementById('tablaCitas').style.display = 'none';
-  } else {
-    document.getElementById('emptyState').style.display = 'none';
-    document.getElementById('tablaCitas').style.display = 'table';
-    citas.forEach(c => {
-      const tr = document.createElement('tr');
-      const badgeClass = c.estado === 'confirmada'
-        ? 'badge-confirmada' : c.estado === 'cancelada'
-        ? 'badge-cancelada' : 'badge-pendiente';
-      tr.innerHTML = `
-        <td><strong>${escapeHtml(c.nombre)}</strong></td>
-        <td>${escapeHtml(c.email || '—')}</td>
-        <td>${escapeHtml(c.telefono || '—')}</td>
-        <td>${escapeHtml(c.servicio)}</td>
-        <td>${escapeHtml(formatFecha(c.fecha))}</td>
-        <td>${escapeHtml(c.hora)}</td>
-        <td><span class="badge ${badgeClass}">${escapeHtml(c.estado)}</span></td>
-        <td>
-          <button class="btn-icon" onclick="abrirEditar('${encodeId(c.id)}')">✏ Editar</button>
-          <button class="btn-icon whatsapp" onclick="abrirWhatsApp('${encodeId(c.id)}')">💬 WhatsApp</button>
-          <button class="btn-icon danger" onclick="abrirBorrar('${encodeId(c.id)}')">✕ Borrar</button>
-        </td>`;
-      body.appendChild(tr);
-    });
-  }
-  actualizarStatsDesde(citasEnMemoria);
-}
-
-function actualizarStatsDesde(citas) {
-  const hoy = new Date().toISOString().split('T')[0];
-  const ini = new Date(); ini.setDate(ini.getDate() - ini.getDay());
-  const fin = new Date(ini); fin.setDate(fin.getDate() + 6);
-  document.getElementById('statTotal').textContent      = citas.length;
-  document.getElementById('statHoy').textContent        = citas.filter(c => c.fecha === hoy).length;
-  document.getElementById('statSemana').textContent     = citas.filter(c =>
-    c.fecha >= ini.toISOString().split('T')[0] &&
-    c.fecha <= fin.toISOString().split('T')[0]).length;
-  document.getElementById('statPendientes').textContent = citas.filter(c => c.estado === 'pendiente').length;
-}
-
-function formatFecha(f) {
-  if (!f) return '—';
-  const [y,m,d] = f.split('-');
-  return `${d}/${m}/${y}`;
-}
-
-// ══════════════════════════════════════════
-//  EDITAR / REPROGRAMAR
-// ══════════════════════════════════════════
-let citaEditandoId = null;
-
-function abrirEditar(id) {
-  id = decodeURIComponent(id);
-  const cita = citasEnMemoria.find(c => c.id === id);
-  if (!cita) return;
-  citaEditandoId = id;
-  document.getElementById('editNombre').value   = cita.nombre;
-  document.getElementById('editTel').value      = cita.telefono || '';
-  document.getElementById('editServicio').value = cita.servicio;
-  document.getElementById('editFecha').value    = cita.fecha;
-  document.getElementById('editHora').value     = cita.hora;
-  document.getElementById('editEstado').value   = cita.estado;
-  document.getElementById('editNotas').value    = cita.notas || '';
-  document.getElementById('modalEditar').classList.add('open');
-}
-
-async function guardarEdicion() {
-  const resultado = await actualizarCitaAPI({
-    id:       citaEditandoId,
-    nombre:   document.getElementById('editNombre').value,
-    telefono: document.getElementById('editTel').value,
-    servicio: document.getElementById('editServicio').value,
-    fecha:    document.getElementById('editFecha').value,
-    hora:     document.getElementById('editHora').value,
-    estado:   document.getElementById('editEstado').value,
-    notas:    document.getElementById('editNotas').value
-  });
-  cerrarModal();
-  await renderCitas();
-  toast(resultado.ok ? 'Cita actualizada correctamente' : resultado.mensaje || 'Error al actualizar');
-}
-
-// ══════════════════════════════════════════
-//  BORRAR
-// ══════════════════════════════════════════
-let citaBorrandoId = null;
-
-function abrirBorrar(id) {
-  id = decodeURIComponent(id);
-  citaBorrandoId = id;
-  document.getElementById('modalBorrar').classList.add('open');
-}
-
-async function confirmarBorrar() {
-  const resultado = await borrarCitaAPI(citaBorrandoId);
-  cerrarModal();
-  await renderCitas();
-  toast(resultado.ok ? 'Cita eliminada' : 'Error al eliminar');
-}
-
-function cerrarModal() {
-  document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
-}
-
-document.querySelectorAll('.modal-overlay').forEach(overlay => {
-  overlay.addEventListener('click', e => { if (e.target === overlay) cerrarModal(); });
-});
-
-// ══════════════════════════════════════════
-//  WHATSAPP
-// ══════════════════════════════════════════
-function abrirWhatsApp(id) {
-  id = decodeURIComponent(id);
-  const cita = citasEnMemoria.find(c => c.id === id);
-  if (!cita) return;
-
-  let numero = (cita.telefono || '').replace(/[\s\-\(\)]/g, '');
-
-  // Si no tiene código de país, agrega +506 (Costa Rica)
-  if (!numero.startsWith('+') && !numero.startsWith('506')) {
-    numero = '506' + numero;
-  }
-  numero = numero.replace('+', '');
-
-  const fecha = formatFecha(cita.fecha);
-  const mensaje = encodeURIComponent(
-    `Hola ${cita.nombre} 👋, te escribimos de SÄTTRA Centro de Estética.\n\n` +
-    `✅ Tu cita ha sido *confirmada*:\n` +
-    `📋 Servicio: ${cita.servicio}\n` +
-    `📅 Fecha: ${fecha}\n` +
-    `🕐 Hora: ${cita.hora}\n\n` +
-    `Te esperamos en Bagaces, 250 m este del Banco BCR.\n` +
-    `Cualquier consulta, estamos aquí. ¡Hasta pronto! ✨`
-  );
-
-  window.open(`https://wa.me/${numero}?text=${mensaje}`, '_blank');
-}
-
-// ══════════════════════════════════════════
-//  BLOQUEOS
-// ══════════════════════════════════════════
-async function bloquearDia() {
-  const dia    = document.getElementById('bloquearDia').value;
-  const motivo = document.getElementById('motivoDia').value;
-  if (!dia) { alert('Selecciona una fecha'); return; }
-
-  try { await (await backend).writeBlock(crypto.randomUUID(), { tipo: 'dia', fecha: dia, motivo: motivo || 'Sin motivo' }); }
-  catch (error) { toast(error.message); return; }
-  document.getElementById('bloquearDia').value = '';
-  document.getElementById('motivoDia').value   = '';
-  await renderBloqueos();
-  toast('Día bloqueado');
-}
-
-async function bloquearHora() {
-  const fecha  = document.getElementById('bloquearFechaHora').value;
-  const ini    = document.getElementById('bloquearHoraInicio').value;
-  const fin    = document.getElementById('bloquearHoraFin').value;
-  const motivo = document.getElementById('motivoHora').value;
-  if (!fecha || !ini || !fin) { alert('Completa todos los campos'); return; }
-  if (ini >= fin) { alert('La hora de inicio debe ser anterior a la de fin'); return; }
-
-  try { await (await backend).writeBlock(crypto.randomUUID(), { tipo: 'hora', fecha, ini, fin, motivo: motivo || 'Sin motivo' }); }
-  catch (error) { toast(error.message); return; }
-  document.getElementById('bloquearFechaHora').value  = '';
-  document.getElementById('bloquearHoraInicio').value = '';
-  document.getElementById('bloquearHoraFin').value    = '';
-  document.getElementById('motivoHora').value         = '';
-  await renderBloqueos();
-  toast('Horario bloqueado');
-}
-
-async function renderBloqueos() {
-  try {
-    const bloqueos = await (await backend).listBlocks();
-
-    const dias  = bloqueos.filter(b => b.tipo === 'dia');
-    const horas = bloqueos.filter(b => b.tipo === 'hora');
-
-    const ld = document.getElementById('listaDias');
-    ld.innerHTML = dias.length
-      ? ''
-      : '<p style="font-size:11px;color:var(--gris);margin-top:12px;">Sin días bloqueados.</p>';
-    dias.sort((a,b) => a.fecha.localeCompare(b.fecha)).forEach(d => {
-      const el = document.createElement('div');
-      el.className = 'blocked-item';
-      el.innerHTML = `<span>📅 ${formatFecha(d.fecha)} — ${escapeHtml(d.motivo)}</span>
-        <button class="btn-remove-block" onclick="desbloquearBloqueo('${encodeId(d.id)}')">✕</button>`;
-      ld.appendChild(el);
-    });
-
-    const lh = document.getElementById('listaHoras');
-    lh.innerHTML = horas.length
-      ? ''
-      : '<p style="font-size:11px;color:var(--gris);margin-top:12px;">Sin horarios bloqueados.</p>';
-    horas.sort((a,b) => (a.fecha+a.ini).localeCompare(b.fecha+b.ini)).forEach(h => {
-      const el = document.createElement('div');
-      el.className = 'blocked-item';
-      el.innerHTML = `<span>🕐 ${formatFecha(h.fecha)} ${h.ini}–${h.fin} — ${escapeHtml(h.motivo)}</span>
-        <button class="btn-remove-block" onclick="desbloquearBloqueo('${encodeId(h.id)}')">✕</button>`;
-      lh.appendChild(el);
-    });
-  } catch(e) {
-    console.error('Error cargando bloqueos:', e);
-  }
-}
-
-async function desbloquearBloqueo(id) {
-  try {
-    await (await backend).writeBlock(decodeURIComponent(id), null);
-    await renderBloqueos();
-    toast('Bloqueo eliminado');
-  } catch (error) { toast(error.message); }
-}
-
-// ══════════════════════════════════════════
-//  CONFIGURACIÓN
-// ══════════════════════════════════════════
-const DIAS_SEMANA = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
-
-async function initConfig() {
-  let conf;
-  try { conf = await (await backend).readSettings(); }
-  catch { toast('No se pudo leer la configuración'); return; }
-  const diasActivos = conf.diasActivos || [0,1,2,3,4];
-  const cont = document.getElementById('diasLaborales');
-  cont.innerHTML = '';
-  DIAS_SEMANA.forEach((d, i) => {
-    const activo = diasActivos.includes(i);
-    const btn = document.createElement('button');
-    btn.textContent = d;
-    btn.dataset.idx = i;
-    btn.dataset.active = activo ? '1' : '0';
-    btn.style.cssText = `padding:8px 16px;border:1px solid var(--borde);background:${activo ? '#569F96' : 'rgba(255,255,255,0.05)'};color:${activo ? '#fff' : 'rgba(255,255,255,0.5)'};cursor:pointer;font-size:10px;letter-spacing:1px;font-family:'Montserrat',sans-serif;transition:all 0.2s;`;
-    btn.onclick = () => {
-      const isActive = btn.dataset.active === '1';
-      btn.dataset.active = isActive ? '0' : '1';
-      btn.style.background = isActive ? 'rgba(255,255,255,0.05)' : '#569F96';
-      btn.style.color      = isActive ? 'rgba(255,255,255,0.5)'  : '#fff';
-    };
-    cont.appendChild(btn);
-  });
-  if (conf.apertura) document.getElementById('configApertura').value = conf.apertura;
-  if (conf.cierre)   document.getElementById('configCierre').value   = conf.cierre;
-}
-
-async function guardarDias() {
-  const btns = document.querySelectorAll('#diasLaborales button');
-  const activos = [];
-  btns.forEach(b => { if (b.dataset.active === '1') activos.push(Number(b.dataset.idx)); });
-  try { await (await backend).writeSettings({ diasActivos: activos }); } catch (error) { toast(error.message); return; }
-  toast('Días laborales guardados');
-}
-
-async function guardarHorario() {
-  const ap = document.getElementById('configApertura').value;
-  const ci = document.getElementById('configCierre').value;
-  if (!ap || !ci) { alert('Selecciona apertura y cierre'); return; }
-  if (ap >= ci)   { alert('La apertura debe ser antes del cierre'); return; }
-  try { await (await backend).writeSettings({ apertura: ap, cierre: ci }); } catch (error) { toast(error.message); return; }
-  toast('Horario guardado');
-}
-
-
-// ══════════════════════════════════════════
-//  EXPORTAR CSV
-// ══════════════════════════════════════════
-function exportarCSV() {
-  if (!citasEnMemoria.length) { alert('No hay citas para exportar'); return; }
-  let csv = 'Nombre,Correo,Teléfono,Servicio,Fecha,Hora,Estado,Notas\n';
-  const csvCell = value => {
-    const text = String(value ?? '');
-    const safe = /^[\s]*[=+@-]/.test(text) || /^[\t\r\n]/.test(text) ? "'" + text : text;
-    return '"' + safe.replaceAll('"', '""') + '"';
-  };
-  citasEnMemoria.forEach(c => {
-    csv += [c.nombre, c.email, c.telefono, c.servicio, c.fecha, c.hora, c.estado, c.notas].map(csvCell).join(',') + '\n';
-  });
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement('a');
-  a.href = url; a.download = 'citas-sattra.csv'; a.click();
-  URL.revokeObjectURL(url);
-}
-
-// ══════════════════════════════════════════
-//  TOAST
-// ══════════════════════════════════════════
-function toast(msg) {
-  const el = document.getElementById('toast');
-  el.textContent = '✦  ' + msg;
-  el.style.display = 'block';
-  setTimeout(() => el.style.display = 'none', 3000);
-}
-</script>
+  <template id="appointment">
+    <article class="appointment card">
+      <div class="time"><strong></strong><span class="badge"></span></div>
+      <div class="customer"><h3></h3><p></p></div>
+      <div class="contact"><a class="phone"></a><a class="email"></a></div>
+      <div class="actions">
+        <button class="approve primary" type="button">Confirmar</button>
+        <button class="edit secondary" type="button"><svg aria-hidden="true"><use href="#pencil"/></svg>Editar</button>
+        <a class="whatsapp secondary" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#chat"/></svg><span>WhatsApp</span></a>
+        <button class="remove plain" type="button"><svg aria-hidden="true"><use href="#trash"/></svg></button>
+      </div>
+    </article>
+  </template>
+  <dialog id="editor" aria-labelledby="editTitle">
+    <form id="editForm" class="stack" novalidate>
+      <div class="row"><h2 id="editTitle">Editar cita</h2><button type="button" class="plain" data-close aria-label="Cerrar"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+      <label>Nombre completo<input name="nombre" maxlength="120" required></label>
+      <label>Teléfono<input type="tel" name="telefono" maxlength="40"></label>
+      <label>Servicio<select name="servicio" required></select></label>
+      <div class="pair">
+        <label>Fecha<input type="date" name="fecha" required></label>
+        <label>Hora<select name="hora" required></select></label>
+      </div>
+      <label>Estado<select name="estado"><option value="pendiente">Pendiente</option><option value="confirmada">Confirmada</option><option value="cancelada">Cancelada</option></select></label>
+      <label>Notas<textarea name="notas" rows="2"></textarea></label>
+      <p class="error" role="alert"></p>
+      <button class="feedback primary">Guardar cambios</button>
+    </form>
+  </dialog>
+  <dialog id="confirmation" aria-labelledby="confirmTitle" aria-describedby="details">
+    <form id="confirmForm" class="stack">
+      <h2 id="confirmTitle"></h2>
+      <p id="details"></p>
+      <p class="error" role="alert"></p>
+      <div class="pair">
+        <button type="button" class="secondary" data-close autofocus>Volver</button>
+        <button class="feedback primary" id="confirm"></button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

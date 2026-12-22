@@ -1,0 +1,56 @@
+/* The outside radius includes the space between the two edges. */
+:root {
+  --control-radius: 12px;
+  --card-inset: clamp(18px, 5vw, 26px);
+  --card-radius: calc(var(--control-radius) + var(--card-inset) + 1px);
+  --forest: #203f35;
+  --success: #31774c;
+  --danger: #ad293c;
+}
+button.feedback, .busy-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+button.feedback {
+  min-height: 48px;
+  border-radius: var(--control-radius);
+  touch-action: manipulation;
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+button.feedback[data-state] {
+  color: #fff;
+  border-color: transparent;
+  opacity: 1;
+}
+button.feedback[data-state="loading"] { background: #2d302e; cursor: progress; }
+button.feedback[data-state="success"] { background: var(--success); }
+button.feedback[data-state="error"] { background: var(--danger); }
+button.feedback[data-state] svg { display: none; }
+button.feedback[data-state]::before, .busy-label[data-state="loading"]::before {
+  content: '';
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+}
+button.feedback[data-state="loading"]::before, .busy-label[data-state="loading"]::before {
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+button.feedback[data-state="success"]::before {
+  width: 9px;
+  height: 16px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+button.feedback[data-state="error"]::before { content: '×'; font-size: 23px; line-height: 1; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  button.feedback, button.feedback::before, .busy-label::before { animation: none !important; transition: none; }
+}

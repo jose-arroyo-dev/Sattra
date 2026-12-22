@@ -81,9 +81,9 @@
 .reservations-page .calendar-day.selected { background: #fff; }
 .booking-details, .reservations-page .contacto .container {
   margin: 18px 12px 0;
-  padding: clamp(18px, 5vw, 30px);
+  padding: var(--card-inset);
   border: 1px solid #e8e9e4;
-  border-radius: 26px;
+  border-radius: var(--card-radius);
   background: #fff;
   box-shadow: 0 15px 38px #26332b15;
 }
@@ -107,7 +107,7 @@
 .reservations-page .form-group input, .reservations-page .form-group select {
   min-height: 48px;
   border: 1px solid #cfd7d1;
-  border-radius: 11px;
+  border-radius: var(--control-radius);
   color: #202c27;
   background: #fff;
   font: inherit;
@@ -118,7 +118,7 @@
 .reservations-page .time-slot, .reservations-page .btn-reset, .reservations-page .btn-submit {
   min-height: 46px;
   border: 1px solid #cfd7d1;
-  border-radius: 11px;
+  border-radius: var(--control-radius);
   color: #202c27;
   background: #fff;
   font: 650 14px system-ui, sans-serif;
@@ -133,13 +133,13 @@
   box-shadow: none;
 }
 .reservations-page .time-slot:disabled { opacity: 1; color: #657069; background: #f4f5f3; }
-.reservations-page .btn-submit, .reservations-page .btn-submit:hover:not(:disabled) {
+.reservations-page .btn-submit {
   flex: 2;
   color: #fff;
   background: #213c30;
   border-color: #213c30;
 }
-.reservations-page .btn-submit:hover:not(:disabled) { background: #2d4d3e; }
+.reservations-page .btn-submit:hover:not(:disabled):not([data-state]) { background: #2d4d3e; }
 #booking-account { color: #56625c; font-size: 14px; }
 .reservations-page .contacto { padding: 0 12px 32px; background: transparent; font-family: inherit; }
 .reservations-page .contacto .container { width: min(100%, 736px); margin: 0 auto; }
@@ -148,8 +148,11 @@
 .reservations-page .contacto .contact-label { font: 650 14px system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
 .reservations-page .contacto .contact-item p:not(.contact-label) { color: #56625c; font-size: 14px; }
 .reservations-page .contacto .contact-grid { margin-top: 18px; gap: 18px; }
-.reservations-page .contacto .contact-item { border: 1px solid #e6e9e5; border-radius: 11px; background: #fafbf9; }
-.reservations-page .btn-submit:disabled { opacity: .55; cursor: default; }
+.reservations-page .contacto .contact-item { border: 1px solid #e6e9e5; border-radius: var(--control-radius); background: #fafbf9; }
+#confirmMsg { padding: 13px; background: #e6f3ea; border-radius: var(--control-radius); font-size: 14px; color: #235437; }
+#confirmMsg:empty { display: none; }
+#confirmMsg.error { background: #fff1f2; color: var(--danger); }
+.reservations-page .btn-submit:disabled:not([data-state]) { opacity: .55; cursor: default; }
 .reservations-page .scheduler-buttons { display: grid; gap: 12px; }
 .booking-clear { border-top: 1px solid #e0e5e0; padding-top: 5px; text-align: center; }
 .booking-clear button {
@@ -179,7 +182,7 @@
   text-align: left;
   cursor: pointer;
 }
-.service-trigger { border: 1px solid #cfd7d1; border-radius: 11px; }
+.service-trigger { border: 1px solid #cfd7d1; border-radius: var(--control-radius); }
 .service-trigger[data-placeholder] { color: #56625c; }
 .service-trigger::after {
   content: '';
@@ -201,11 +204,11 @@
   overscroll-behavior: contain;
   padding: 5px;
   border: 1px solid #e0e4df;
-  border-radius: 14px;
+  border-radius: calc(var(--control-radius) + 6px);
   background: #fff;
   box-shadow: 0 10px 26px #20332b26;
 }
-.service-options button { border: 0; border-radius: 9px; min-height: 44px; }
+.service-options button { border: 0; border-radius: var(--control-radius); min-height: 44px; }
 .service-options button:hover, .service-options button:focus-visible { background: #f2f4f1; }
 .service-options button[aria-current="true"] { background: #e8f0eb; font-weight: 650; }
 .service-options button[aria-current="true"]::after { content: '✓'; color: #2e694e; }

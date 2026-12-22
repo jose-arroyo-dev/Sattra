@@ -3,7 +3,7 @@ import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/12.6.
 import { getAuth } from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js';
 import {
   getFirestore, collection, doc, getDoc, getDocs, query, where,
-  runTransaction, setDoc, serverTimestamp
+  runTransaction, setDoc, serverTimestamp, onSnapshot, getDocsFromServer, limit
 } from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js';
 
 const app = getApps()[0] ?? initializeApp(firebaseConfig);
@@ -60,9 +60,13 @@ function withinOpeningHours(fecha, hora, config) {
     && (!config.cierre || minutes(hora) + 60 <= minutes(config.cierre));
 }
 
-async function writeAppointment(ref, data, readExisting, customer = false) {
+async function writeAppointment(ref, data, readExisting, customer = false, expected = null) {
   await runTransaction(db, async transaction => {
     const before = readExisting ? (await transaction.get(ref)).data() : null;
+    if (expected && (!before || ['fecha', 'hora', 'estado', 'servicio', 'nombre', 'telefono', 'notas']
+      .some(field => before[field] !== expected[field]))) {
+      throw new Error('La cita cambió o fue eliminada. Cierra esta ventana y revisa la agenda.');
+    }
     if (readExisting && !before && !data) return;
     const next = data && { ...before, ...data, indice: hours.indexOf(data.hora) };
     if (next && (!datePattern.test(next.fecha) || next.indice < 0)) throw new Error('Fecha u hora inválida.');
@@ -93,10 +97,14 @@ async function writeAppointment(ref, data, readExisting, customer = false) {
   });
 }
 
-export const listAppointments = async () => records(await getDocs(appointments));
-export const updateAppointment = (id, data) => writeAppointment(doc(appointments, id), data, true);
-export const removeAppointment = id => writeAppointment(doc(appointments, id), null, true);
-export const listBlocks = async () => records(await getDocs(blocks));
+// Firestore only permits administrators to list blocks. Check the server, never the local cache.
+export async function verifyAdminAccess() {
+  await getDocsFromServer(query(blocks, limit(1)));
+}
+export const watchAppointments = (receive, fail) => onSnapshot(appointments, snapshot => receive(records(snapshot)), fail);
+export const watchBlocks = (receive, fail) => onSnapshot(blocks, snapshot => receive(records(snapshot)), fail);
+export const updateAppointment = (id, data, expected) => writeAppointment(doc(appointments, id), data, true, false, expected);
+export const removeAppointment = (id, expected) => writeAppointment(doc(appointments, id), null, true, false, expected);
 export const readSettings = async () => (await getDoc(settings)).data() ?? {};
 export const writeSettings = data => setDoc(settings, data, { merge: true });
 

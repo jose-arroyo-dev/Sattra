@@ -15,7 +15,7 @@ function createDissolve(canvas) {
       precision mediump float;
       varying vec2 uv;
       uniform sampler2D outgoing, incoming;
-      uniform vec2 origin, coverA, coverB;
+      uniform vec2 origin, coverA, coverB, focusA, focusB;
       uniform float progress, velocity;
 
       float hash(vec2 p) {
@@ -43,8 +43,8 @@ function createDissolve(canvas) {
         float seam = mask * (1. - mask) * 4.;
         vec2 drift = vec2(fog - .5, noise(grain + 9.) - .5)
                      * swell * (.017 + .024 * velocity);
-        vec2 a = (origin + (uv - origin) / (1. + .23 * progress) + drift - .5) * coverA + .5;
-        vec2 b = (origin + (uv - origin) / (1. + .10 * (1. - progress)) - drift - .5) * coverB + .5;
+        vec2 a = (origin + (uv - origin) / (1. + .23 * progress) + drift - focusA) * coverA + focusA;
+        vec2 b = (origin + (uv - origin) / (1. + .10 * (1. - progress)) - drift - focusB) * coverB + focusB;
         float fringe = .004 * seam * swell * velocity;
         vec3 blended = mix(color(outgoing, a, fringe), color(incoming, b, fringe), mask);
         gl_FragColor = vec4(mix(blended, vec3(.13, .19, .16), seam * .14), 1.);
@@ -68,7 +68,7 @@ function createDissolve(canvas) {
   gl.enableVertexAttribArray(position);
   gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
   const uniforms = Object.fromEntries(
-    ['outgoing', 'incoming', 'origin', 'coverA', 'coverB', 'progress', 'velocity']
+    ['outgoing', 'incoming', 'origin', 'coverA', 'coverB', 'focusA', 'focusB', 'progress', 'velocity']
       .map(name => [name, gl.getUniformLocation(program, name)])
   );
   const textures = [gl.createTexture(), gl.createTexture()];
@@ -92,6 +92,8 @@ function createDissolve(canvas) {
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
         const ratio = (box.width / box.height) / (image.naturalWidth / image.naturalHeight);
+        const [fx, fy] = getComputedStyle(image).objectPosition.split(' ').map(value => parseFloat(value) / 100);
+        gl.uniform2f(index ? uniforms.focusB : uniforms.focusA, fx, fy);
         gl.uniform2f(index ? uniforms.coverB : uniforms.coverA, Math.min(1, ratio), Math.min(1, 1 / ratio));
       });
       return gl.getError() === gl.NO_ERROR;

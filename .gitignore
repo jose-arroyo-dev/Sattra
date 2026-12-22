@@ -2,8 +2,16 @@
 .env.*
 !.env.example
 .local/
-backups/
+.vercel/
+*.local.rules
+*.p12
+*.pfx
+*.local.js
 *.local.json
+credentials*.json
+*serviceAccount*.json
+*.log
+backups/
 *service-account*.json
 *firebase-adminsdk*.json
 *.pem

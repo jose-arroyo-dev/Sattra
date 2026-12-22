@@ -2,11 +2,13 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48" type="image/x-icon">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Reservaciones | Sáttra</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/reservaciones.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Montserrat:wght@300;400;500&display=swap">
+  <link rel="stylesheet" href="css/controls.css">
 </head>
 <body class="reservations-page">
   <header class="booking-header"><a href="index.html">← Sáttra</a><a href="perfil.html?volver=reservar">Perfil</a></header>
@@ -53,17 +55,14 @@
           <p id="booking-account" role="status">Comprobando tu sesión…</p>
           <a id="booking-profile" href="perfil.html?volver=reservar">Iniciar sesión o crear cuenta</a>
           <div class="scheduler-buttons">
-            <button type="submit" class="btn-submit" id="submitBtn" disabled>Agendar cita</button>
+            <button type="submit" class="btn-submit feedback" id="submitBtn" disabled>Agendar cita</button>
+            <p id="confirmMsg" role="status"></p>
             <div class="booking-clear">
               <button type="button" id="resetBtn">Limpiar</button>
             </div>
           </div>
         </div>
       </form>
-
-      <div class="confirm-msg" id="confirmMsg">
-        ✦ &nbsp; ¡Cita reservada con éxito! Te contactaremos al número indicado para confirmar tu horario.
-      </div>
     </div>
   </section>
 

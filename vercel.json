@@ -1,9 +1,16 @@
 {
-  "rewrites": [
+  "headers": [
+    {
+      "source": "/img/recorrido/:path*",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
+    }
+  ],
+  "redirects": [
     {
       "source": "/",
       "has": [{ "type": "host", "value": "sattra-admin.vercel.app" }],
-      "destination": "/admin.html"
+      "destination": "/admin.html",
+      "permanent": false
     }
   ]
 }
